@@ -12,6 +12,9 @@
     window.tailwind = window.tailwind || {};
     tailwind.config = { theme: { extend: { colors: { cream: '#FAF9F6', charcoal: '#2D2D2D', brown: '#8B5A2B', accent: '#A0522D', brand: { ivory: '#F7F4EF', secondary: '#F1EBE3', gridBg: '#F4F2EF', cardBg: '#FFFCF7', sidebarBg: '#F8F5F0', terracotta: '#B85C38', charcoal: '#292522', warmGrey: '#77716B', borderSoft: '#E6DFD6', cream: '#F1EBE3', taupe: '#77716B' } }, fontFamily: { sans: ['Outfit', 'sans-serif'] } } } }
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
@@ -22,6 +25,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.x.x/dist/cdn.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/mattress-collections.js"></script>
 </head>
 <body class="bg-cream text-charcoal antialiased flex flex-col min-h-screen overflow-x-hidden">
 
@@ -358,6 +362,59 @@
   </div>
 
   <main class="flex-grow max-w-7xl mx-auto px-4 w-full py-16" x-data="productListing()">
+    <!-- Mattresses Curated Collections View -->
+    <div x-show="isMattressesView" style="display:none;">
+      <div class="mb-6 pb-4 border-b border-[#E6DFD6]">
+        <h1 style="font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif; font-size: clamp(24px, 2.5vw, 32px); line-height: 1.15; font-weight: 500; color: #292522; letter-spacing: -0.015em; margin: 0;" x-text="mattressesHeading">Mattress Combinations</h1>
+        <p style="font-size: clamp(13px, 1.05vw, 15px); line-height: 1.55; color: #7E7467; margin-top: 0.35rem; max-width: 48rem;" x-text="mattressesDescription">Choose the mattress type that suits the way you sleep.</p>
+      </div>
+
+      <!-- White Toolbar (Count Only, SORT BY removed on Mattresses page) -->
+      <div class="flex items-center justify-between mb-5 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="text-xs font-bold text-gray-500 tracking-widest uppercase" x-text="mattressCollections.length + ' PRODUCTS'">4 PRODUCTS</span>
+        </div>
+      </div>
+
+      <!-- 4-Card Collection Grid (4 desktop / 2 tablet / 1 mobile) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-7">
+        <template x-for="col in mattressCollections" :key="col.id">
+          <div class="bg-[#F4ECE1] rounded-[28px] border border-[#E7DFD3] p-3.5 pb-5 hover:shadow-[0_16px_36px_-8px_rgba(70,50,30,0.12)] transition-all duration-300 group flex flex-col cursor-pointer hover:-translate-y-1"
+               @click="openCollectionWhatsApp(col)">
+            <div class="relative overflow-hidden rounded-[20px] border border-white/80 bg-[#EFE8DE] shadow-sm cursor-pointer">
+              <img :src="col.image" :alt="col.alt || col.name"
+                   class="w-full h-auto aspect-[301/201] object-cover rounded-[18px] transition-transform duration-700 ease-out group-hover:scale-105"
+                   loading="lazy">
+            </div>
+
+            <div class="px-2 pt-4 pb-1 flex-grow flex flex-col justify-between" style="font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;">
+              <div>
+                <div class="flex items-center justify-between text-[#7E7467] text-[13px] mb-1 font-medium">
+                  <span>Mattresses</span>
+                </div>
+                <h3 class="text-[#2B241E] text-[22px] sm:text-[23px] lg:text-[24px] font-normal leading-snug my-2 group-hover:text-[#8B5A2B] transition-colors cursor-pointer"
+                    x-text="col.name"></h3>
+              </div>
+
+              <div>
+                <div class="w-full h-[1px] bg-[#E5DCD0] my-3.5"></div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-[#7E7467] text-[12px] sm:text-[13px] font-normal">Customization available</span>
+                  <button type="button" @click.stop="openCollectionWhatsApp(col)"
+                          class="w-8 h-8 rounded-full border border-[#D5C9B8] bg-transparent hover:bg-white flex items-center justify-center text-[#4A4036] hover:text-black transition shadow-sm focus:outline-none"
+                          :aria-label="'Enquire about ' + col.name + ' on WhatsApp'"
+                          title="Chat on WhatsApp">
+                    <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H9M17 7V15" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div x-show="!isMattressesView">
     <div class="text-center mb-16">
       <h1 class="text-4xl font-bold capitalize mb-4" x-text="categoryName">Shop</h1>
       <p class="text-gray-600 text-lg">Browse our simple and elegant collection.</p>
@@ -416,6 +473,7 @@
         </div>
       </template>
     </div>
+    </div>
   </main>
 
   <footer class="bg-charcoal text-white py-8 text-center mt-auto">
@@ -427,15 +485,32 @@
       return {
         categoryName: 'Products',
         products: [],
+        isMattressesView: false,
+        mattressesHeading: window.MATTRESS_COLLECTIONS_HEADING || 'Mattress Combinations',
+        mattressesDescription: window.MATTRESS_COLLECTIONS_DESCRIPTION || 'Choose the mattress type that suits the way you sleep.',
+        mattressCollections: window.MATTRESS_COLLECTIONS || [],
         
         init() {
           const urlParams = new URLSearchParams(window.location.search);
           const category = urlParams.get('category') || 'mattresses';
+          const search = (urlParams.get('search') || '').trim();
           this.categoryName = category;
+          this.isMattressesView = !search && category.toLowerCase() === 'mattresses';
+          if (this.isMattressesView) {
+            this.mattressesHeading = window.MATTRESS_COLLECTIONS_HEADING || 'Mattress Combinations';
+            this.mattressesDescription = window.MATTRESS_COLLECTIONS_DESCRIPTION || 'Choose the mattress type that suits the way you sleep.';
+            this.mattressCollections = window.MATTRESS_COLLECTIONS || [];
+          }
           this.updateProducts();
           window.addEventListener('backspace-products-updated', () => {
             this.updateProducts();
           });
+        },
+
+        openCollectionWhatsApp(col) {
+          if (window.openMattressCollectionWhatsApp) {
+            window.openMattressCollectionWhatsApp(col);
+          }
         },
 
         updateProducts() {

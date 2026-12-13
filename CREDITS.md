@@ -63,3 +63,10 @@ All 6 pillow product images are specifically curated to represent authentic pill
 | Category | Filename | Dimensions | Description | Source URL | License |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Sofas (Coming soon)** | `public/images/sofa-coming-soon.jpg` | 900×600 | Minimalist velvet three-seat sofa on hardwood floor | [https://images.unsplash.com/photo-1555041469-a586c61ea9bc](https://images.unsplash.com/photo-1555041469-a586c61ea9bc) | Unsplash License (Free commercial & non-commercial use) |
+
+## Mattress Combinations Collection Imagery
+
+| Collection Card | Filename | Aspect Ratio | Dimensions | Description | Source URL | License |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **BACKSPACE Latex Mattresses** | `public/images/mattresses/mattress-latex.webp` | 301:201 | 903×603 | Tufted white breathable latex/pillowtop mattress on wooden frame | [https://commons.wikimedia.org/wiki/File:Pillowtop-mattress.jpg](https://commons.wikimedia.org/wiki/File:Pillowtop-mattress.jpg) | Creative Commons Attribution 2.5 Generic (CC BY 2.5) |
+| **BACKSPACE Children's Mattresses** | `public/images/mattresses/mattress-childrens.webp` | 301:201 | 903×603 | Bright children's bedroom with bunk frame and comfortable white kids mattresses | [https://unsplash.com/photos/a-white-and-blue-bedroom-with-a-bed-and-a-window](https://images.unsplash.com/flagged/photo-1588262134683-a808270418e8) | Unsplash License (Free commercial & non-commercial use) |
