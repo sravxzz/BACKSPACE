@@ -5918,63 +5918,6 @@ function singleBedApp() {
     </div>
 </section>
 
-<!-- ================= ABOUT SECTION 4: BULK AND CUSTOM ORDERS ================= -->
-<section class="py-16 sm:py-20 lg:py-24 bg-white scroll-reveal" 
-    x-data="{ revealed: false }" 
-    x-init="
-        const observer = new IntersectionObserver(entries => {
-            if (entries[0].isIntersecting) {
-                $el.classList.add('revealed');
-                observer.disconnect();
-            }
-        }, { threshold: 0.1 });
-        observer.observe($el);
-    "
->
-    <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="relative rounded-[28px] sm:rounded-[36px] overflow-hidden min-h-[420px] sm:min-h-[480px] flex items-center justify-center p-8 sm:p-14 lg:p-20 text-center shadow-lg group">
-            <!-- Background Image with Subtle Hover Zoom -->
-            <img src="./public/images/beds/bed-001-lifestyle.jpg" alt="Commercial bulk bedding solutions" class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" loading="lazy">
-            
-            <!-- Soft Dark Overlay -->
-            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/60 to-black/45 pointer-events-none"></div>
-
-            <!-- Banner Text & Buttons -->
-            <div class="relative z-10 max-w-3xl mx-auto space-y-4 sm:space-y-6">
-                <span class="text-[#F4ECE1] bg-white/15 backdrop-blur-sm border border-white/20 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase inline-block">
-                    BULK & CUSTOM ORDERS
-                </span>
-                
-                <h2 class="text-3xl sm:text-4xl lg:text-[46px] font-normal text-white leading-tight font-serif" style="font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;">
-                    Furnishing a hostel, hotel, PG or hospital?
-                </h2>
-                
-                <p class="text-gray-200 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
-                    BACKSPACE provides customized solutions according to space, size and quantity, engineered for institutional durability, easy maintenance, and long-lasting comfort.
-                </p>
-
-                <div class="flex flex-wrap items-center justify-center gap-4 pt-3">
-                    <button 
-                        @click="window.open('https://wa.me/916300946652?text=' + encodeURIComponent('Hello BACKSPACE, I would like to inquire about bulk and customized solutions.'), '_blank')" 
-                        class="bg-[#128C7E] hover:bg-[#075E54] text-white font-medium px-8 py-3.5 rounded-full inline-flex items-center space-x-2.5 transition-all duration-300 shadow-md min-h-[44px] focus:outline-none"
-                    >
-                        <i class="fa-brands fa-whatsapp text-lg"></i>
-                        <span class="text-sm sm:text-base">Chat on WhatsApp</span>
-                    </button>
-
-                    <button 
-                        @click="goToPage('beds')" 
-                        class="bg-white/95 hover:bg-white text-[#2B241E] font-medium px-8 py-3.5 rounded-full inline-flex items-center space-x-2 transition-all duration-300 shadow-md min-h-[44px] focus:outline-none"
-                    >
-                        <span class="text-sm sm:text-base">Explore Cots</span>
-                        <svg class="w-4 h-4 stroke-current transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
 <!-- ================= FREQUENTLY ASKED QUESTIONS ================= -->
 <section class="py-20 bg-white" x-data="{ activeFaq: null }">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
