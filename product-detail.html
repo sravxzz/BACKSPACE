@@ -10,9 +10,10 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     window.tailwind = window.tailwind || {};
-    tailwind.config = { theme: { extend: { colors: { cream: '#FAF9F6', charcoal: '#2D2D2D', brown: '#8B5A2B', accent: '#A0522D' }, fontFamily: { sans: ['Outfit', 'sans-serif'] } } } }
+    tailwind.config = { theme: { extend: { colors: { cream: '#FAF9F6', charcoal: '#2D2D2D', brown: '#8B5A2B', accent: '#A0522D', brand: { ivory: '#F7F4EF', secondary: '#F1EBE3', gridBg: '#F4F2EF', cardBg: '#FFFCF7', sidebarBg: '#F8F5F0', terracotta: '#B85C38', charcoal: '#292522', warmGrey: '#77716B', borderSoft: '#E6DFD6', cream: '#F1EBE3', taupe: '#77716B' } }, fontFamily: { sans: ['Outfit', 'sans-serif'] } } } }
   </script>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-client.js"></script>
@@ -22,39 +23,661 @@
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <script src="js/app.js"></script>
 </head>
-<body class="bg-cream text-charcoal antialiased flex flex-col min-h-screen">
+<body class="bg-cream text-charcoal antialiased flex flex-col min-h-screen overflow-x-hidden">
 
-  <nav class="sticky top-0 z-50 bg-cream/90 backdrop-blur-md border-b border-gray-200" x-data="{ mobileMenuOpen: false }">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center h-20">
-        <a href="index.html" class="text-2xl font-bold tracking-tight text-charcoal">BACKSPACE GO</a>
-        <div class="hidden md:flex space-x-8 items-center">
-          <a href="index.html" class="text-gray-600 hover:text-brown font-medium">Home</a>
-          <a href="products.html?category=mattresses" class="text-gray-600 hover:text-brown">Mattresses</a>
-          <a href="products.html?category=beds" class="text-gray-600 hover:text-brown">Beds</a>
-          <a href="bulk-solutions.html" class="text-gray-600 hover:text-brown">Bulk Orders</a>
-        </div>
-        <div class="flex items-center space-x-6">
-          <a href="cart.html" class="text-charcoal hover:text-brown relative">
-            <i class="ph ph-shopping-cart text-2xl"></i>
-            <span x-show="$store.cart.count > 0" x-text="$store.cart.count" class="absolute -top-2 -right-2 bg-brown text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center"></span>
+  <!-- Shared Header, Mobile Hamburger Menu & Search Overlay -->
+  <div id="site-navbar-wrapper" x-data="siteNavbar()">
+    <header class="sticky top-0 z-50 transition-all duration-300" :class="scrollY > 20 ? 'bg-[#F7F4EF]/95 shadow-sm backdrop-blur-md border-b border-[#E6DFD6]' : 'bg-[#F7F4EF] border-b border-[#E6DFD6]/60'" @scroll.window="scrollY = window.scrollY" @keydown.escape.window="openDropdown = null; searchOpen = false">
+      <!-- ================= MOBILE HEADER ================= -->
+      <div class="lg:hidden flex justify-between items-center h-16 px-4 sm:px-6 border-b border-gray-100">
+        <!-- Hamburger -->
+        <button @click="hamburgerOpen = true" class="text-brand-charcoal hover:text-brand-terracotta focus:outline-none transition w-10 flex justify-start" aria-label="Open Mobile Menu">
+          <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+
+        <!-- Logo -->
+        <a href="index.html" class="flex-grow flex justify-center cursor-pointer group" aria-label="Backspace Home">
+          <img src="./public/images/backspace-logo.png" alt="Backspace" class="h-7 sm:h-8 w-auto object-contain transition-opacity group-hover:opacity-85">
+        </a>
+
+        <!-- Right Icons -->
+        <div class="flex items-center space-x-5">
+          <button @click="callSupport()" class="text-brand-charcoal hover:text-brand-terracotta transition" aria-label="Call Support"><i class="fa-solid fa-phone text-lg"></i></button>
+          <button @click="waSupport()" class="text-brand-charcoal hover:text-[#25D366] transition" aria-label="WhatsApp Support"><i class="fa-brands fa-whatsapp text-xl"></i></button>
+          <a href="cart.html" class="relative text-brand-charcoal hover:text-brand-terracotta transition ml-1" aria-label="Shopping Cart">
+            <i class="fa-solid fa-cart-shopping text-lg"></i>
+            <span x-show="$store.cart && $store.cart.count > 0" x-text="$store.cart ? $store.cart.count : 0" style="display:none;" class="absolute -top-2 -right-2 px-1.5 py-0.5 text-[10px] font-bold text-white bg-brand-terracotta rounded-full shadow-sm"></span>
           </a>
-          <button @click="mobileMenuOpen = !mobileMenuOpen" class="md:hidden text-charcoal focus:outline-none">
-            <i class="ph ph-list text-3xl" x-show="!mobileMenuOpen"></i>
-            <i class="ph ph-x text-3xl" x-show="mobileMenuOpen" x-cloak></i>
-          </button>
+        </div>
+      </div>
+
+      <!-- ================= DESKTOP HEADER ================= -->
+      <div class="hidden lg:flex justify-between items-center w-full px-5 xl:px-8 max-w-[1920px] mx-auto relative transition-all duration-300 ease-in-out"
+           :class="scrollY > 20 ? 'h-[72px]' : 'h-[88px]'"
+           x-data="{ init() { $el.classList.add('animate-nav-load'); } }">
+
+        <!-- Left Section: HOME + Brand -->
+        <div class="flex items-center animate-nav-left shrink-0">
+          <div class="flex items-center space-x-6 xl:space-x-8">
+            <a href="index.html" class="flex items-center space-x-1.5 text-brand-charcoal hover:text-brand-terracotta transition group focus:outline-none" :class="isNavItemActive('home') ? 'text-brand-terracotta' : ''">
+              <i class="fa-solid fa-house text-[13px] transition-transform duration-300 group-hover:-translate-y-[1px] group-hover:text-brand-terracotta"></i>
+              <span class="text-[11px] xl:text-[12px] font-bold tracking-widest uppercase relative overflow-hidden transition-colors duration-300" :class="isNavItemActive('home') ? 'text-brand-terracotta' : 'group-hover:text-brand-terracotta'">
+                HOME
+                <span class="absolute bottom-0 left-0 w-full h-[2px] bg-brand-terracotta transition-transform duration-300 origin-left" :class="isNavItemActive('home') ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"></span>
+              </span>
+            </a>
+
+            <a href="index.html" class="flex items-center cursor-pointer group" aria-label="Backspace Home">
+              <img src="./public/images/backspace-logo.png" alt="Backspace" class="h-9 xl:h-10 w-auto object-contain transition-opacity duration-300 group-hover:opacity-85">
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Section: Categories & Icons -->
+        <div class="flex items-center h-full animate-nav-right">
+          <nav class="flex items-center space-x-3.5 xl:space-x-6 h-full">
+
+            <!-- ALL CATEGORIES -->
+            <div class="lg:static h-full flex items-center" @mouseenter="openDropdown = 'all'" @mouseleave="openDropdown = null">
+              <a href="products.html?category=all" @click="openDropdown = null" class="flex items-center space-x-1 text-[11px] xl:text-[12px] font-bold tracking-wide uppercase text-brand-charcoal hover:text-brand-terracotta transition group focus:outline-none" :class="openDropdown === 'all' ? 'text-brand-terracotta' : (isNavItemActive('all') ? 'text-brand-terracotta' : '')">
+                <span class="relative overflow-hidden py-1">
+                  ALL CATEGORIES
+                  <span class="absolute bottom-0 left-0 w-full h-[2px] bg-brand-terracotta transition-transform duration-300 origin-left" :class="(isNavItemActive('all') || openDropdown === 'all') ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"></span>
+                </span>
+                <span @click.prevent.stop="openDropdown = (openDropdown === 'all' ? null : 'all')" class="p-1 cursor-pointer" title="Toggle All Categories Menu" aria-label="Toggle All Categories Menu">
+                  <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-300" :class="openDropdown === 'all' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </span>
+              </a>
+
+              <div x-show="openDropdown === 'all'" @click.outside="openDropdown = null"
+                   x-transition:enter="transition cubic-bezier(0.2, 0, 0, 1) duration-300"
+                   x-transition:enter-start="opacity-0 -translate-y-1.5 scale-98"
+                   x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                   x-transition:leave="transition ease-in duration-200"
+                   x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                   x-transition:leave-end="opacity-0 -translate-y-1.5 scale-98"
+                   class="absolute top-full left-1/2 -translate-x-1/2 w-[95vw] max-w-[1100px] bg-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.12)] rounded-[2rem] border border-gray-100 p-5 xl:p-6 z-50 origin-top" style="display:none;">
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 xl:gap-4">
+                  <!-- Pillar 1: MATTRESSES -->
+                  <div class="bg-[#F8F5F0] p-4 rounded-2xl border border-[#E6DFD6] flex flex-col justify-between min-w-0">
+                    <div>
+                      <div class="flex items-center justify-between gap-1 mb-3 pb-2 border-b border-gray-200">
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-brand-charcoal">MATTRESSES</span>
+                        <span class="text-[9px] font-bold text-brand-terracotta bg-orange-50 px-2 py-0.5 rounded-full whitespace-nowrap">13 Models</span>
+                      </div>
+                      <div class="w-full h-24 rounded-xl overflow-hidden mb-3 bg-gray-100">
+                        <img src="./public/images/mattresses/orthopedic-support/main.jpg" alt="Mattresses" class="w-full h-full object-cover">
+                      </div>
+                      <div class="space-y-1.5 text-[10px] font-medium text-gray-600">
+                        <a href="products.html?category=mattresses&filter=Single" class="block w-full text-left hover:text-brand-terracotta transition">Single Bed Mattresses</a>
+                        <a href="products.html?category=mattresses&filter=Memory+Foam" class="block w-full text-left hover:text-brand-terracotta transition">Cloud Memory Foam</a>
+                        <a href="products.html?category=mattresses&filter=Latex" class="block w-full text-left hover:text-brand-terracotta transition">100% Natural Latex</a>
+                        <a href="products.html?category=mattresses&filter=Orthopedic" class="block w-full text-left hover:text-brand-terracotta transition">Orthopedic Support</a>
+                        <a href="products.html?category=mattresses&filter=Spring" class="block w-full text-left hover:text-brand-terracotta transition">Pocket Spring Hybrid</a>
+                      </div>
+                    </div>
+                    <a href="products.html?category=mattresses" class="mt-4 text-[10px] font-bold text-brand-terracotta uppercase tracking-widest hover:underline flex items-center justify-between">View All <i class="fa-solid fa-arrow-right text-[8px]"></i></a>
+                  </div>
+
+                  <!-- Pillar 2: COTS -->
+                  <div class="bg-[#F8F5F0] p-4 rounded-2xl border border-[#E6DFD6] flex flex-col justify-between min-w-0">
+                    <div>
+                      <div class="flex items-center justify-between gap-1 mb-3 pb-2 border-b border-gray-200">
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-brand-charcoal">COTS</span>
+                        <span class="text-[9px] font-bold text-brand-terracotta bg-orange-50 px-2 py-0.5 rounded-full whitespace-nowrap">18 Models</span>
+                      </div>
+                      <div class="w-full h-24 rounded-xl overflow-hidden mb-3 bg-gray-100">
+                        <img src="./public/images/beds/bed-001.jpg" alt="Cots" class="w-full h-full object-cover" onerror="if(!this.dataset.retry){this.dataset.retry='1'; this.src=this.src.replace('/public/','/');}">
+                      </div>
+                      <div class="space-y-1.5 text-[10px] font-medium text-gray-600">
+                        <a href="products.html?category=beds&filter=Upholstered" class="block w-full text-left hover:text-brand-terracotta transition">Upholstered Cots</a>
+                        <a href="products.html?category=beds&filter=Storage" class="block w-full text-left hover:text-brand-terracotta transition">Storage Cots</a>
+                        <a href="products.html?category=beds&filter=Wood" class="block w-full text-left hover:text-brand-terracotta transition">Wooden &amp; Platform Cots</a>
+                        <a href="products.html?category=beds&filter=Headboard" class="block w-full text-left hover:text-brand-terracotta transition">Designer Headboard Cots</a>
+                        <a href="products.html?category=beds&filter=Single" class="block w-full text-left hover:text-brand-terracotta transition">Single &amp; Day Cots</a>
+                      </div>
+                    </div>
+                    <a href="products.html?category=beds" class="mt-4 text-[10px] font-bold text-brand-terracotta uppercase tracking-widest hover:underline flex items-center justify-between">View All <i class="fa-solid fa-arrow-right text-[8px]"></i></a>
+                  </div>
+
+                  <!-- Pillar 3: PILLOWS -->
+                  <div class="bg-[#F8F5F0] p-4 rounded-2xl border border-[#E6DFD6] flex flex-col justify-between min-w-0">
+                    <div>
+                      <div class="flex items-center justify-between gap-1 mb-3 pb-2 border-b border-gray-200">
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-brand-charcoal">PILLOWS</span>
+                        <span class="text-[9px] font-bold text-brand-terracotta bg-orange-50 px-2 py-0.5 rounded-full whitespace-nowrap">Ergonomic</span>
+                      </div>
+                      <div class="w-full h-24 rounded-xl overflow-hidden mb-3 bg-gray-100">
+                        <img src="./public/images/mattresses/cool-gel/thickness.jpg" alt="Pillows" class="w-full h-full object-cover">
+                      </div>
+                      <div class="space-y-1.5 text-[10px] font-medium text-gray-600">
+                        <a href="products.html?category=pillows" class="block w-full text-left hover:text-brand-terracotta transition">Memory Foam Contour</a>
+                        <a href="products.html?category=pillows" class="block w-full text-left hover:text-brand-terracotta transition">Cool Gel Infused Ortho</a>
+                        <a href="products.html?category=pillows" class="block w-full text-left hover:text-brand-terracotta transition">100% Natural Latex</a>
+                        <a href="products.html?category=pillows" class="block w-full text-left hover:text-brand-terracotta transition">Microfiber Cloud (Set of 2)</a>
+                      </div>
+                    </div>
+                    <a href="products.html?category=pillows" class="mt-4 text-[10px] font-bold text-brand-terracotta uppercase tracking-widest hover:underline flex items-center justify-between">View All <i class="fa-solid fa-arrow-right text-[8px]"></i></a>
+                  </div>
+
+                  <!-- Pillar 4: PROTECTORS -->
+                  <div class="bg-[#F8F5F0] p-4 rounded-2xl border border-[#E6DFD6] flex flex-col justify-between min-w-0">
+                    <div>
+                      <div class="flex items-center justify-between gap-1 mb-3 pb-2 border-b border-gray-200">
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-brand-charcoal">PROTECTORS</span>
+                        <span class="text-[9px] font-bold text-brand-terracotta bg-orange-50 px-2 py-0.5 rounded-full whitespace-nowrap">100% Waterproof</span>
+                      </div>
+                      <div class="w-full h-24 rounded-xl overflow-hidden mb-3 bg-gray-100">
+                        <img src="./public/images/mattresses/comfort-foam/thickness.jpg" alt="Protectors" class="w-full h-full object-cover">
+                      </div>
+                      <div class="space-y-1.5 text-[10px] font-medium text-gray-600">
+                        <a href="products.html?category=protectors&filter=Waterproof" class="block w-full text-left hover:text-brand-terracotta transition">Waterproof Bamboo Terry</a>
+                        <a href="products.html?category=protectors" class="block w-full text-left hover:text-brand-terracotta transition">Premium Quilted Fitted</a>
+                        <a href="products.html?category=protectors" class="block w-full text-left hover:text-brand-terracotta transition">Anti-Allergen Dust Shield</a>
+                        <a href="products.html?category=protectors" class="block w-full text-left hover:text-brand-terracotta transition">Cool-Touch Breathable</a>
+                      </div>
+                    </div>
+                    <a href="products.html?category=protectors" class="mt-4 text-[10px] font-bold text-brand-terracotta uppercase tracking-widest hover:underline flex items-center justify-between">View All <i class="fa-solid fa-arrow-right text-[8px]"></i></a>
+                  </div>
+
+                  <!-- Pillar 5: SOFAS -->
+                  <div class="bg-[#F8F5F0] p-4 rounded-2xl border border-[#E6DFD6] flex flex-col justify-between min-w-0">
+                    <div>
+                      <div class="flex items-center justify-between gap-1 mb-3 pb-2 border-b border-gray-200">
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-brand-charcoal">SOFAS</span>
+                        <span class="text-[9px] font-bold text-brand-terracotta bg-orange-50 px-2 py-0.5 rounded-full whitespace-nowrap">Coming soon</span>
+                      </div>
+                      <div class="w-full h-24 rounded-xl overflow-hidden mb-3 bg-gray-100">
+                        <img src="./public/images/sofa-coming-soon.jpg" alt="Sofas coming soon" class="w-full h-full object-cover">
+                      </div>
+                    </div>
+                    <a href="products.html?category=sofas" class="mt-4 text-[10px] font-bold text-brand-terracotta uppercase tracking-widest hover:underline flex items-center justify-between">View All <i class="fa-solid fa-arrow-right text-[8px]"></i></a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MATTRESSES -->
+            <div class="relative h-full flex items-center" @mouseenter="openDropdown = 'mattresses'" @mouseleave="openDropdown = null">
+              <a href="products.html?category=mattresses" @click="openDropdown = null"
+                 class="flex items-center space-x-1 text-[11px] xl:text-[12px] font-bold tracking-wide uppercase text-brand-charcoal hover:text-brand-terracotta transition group focus:outline-none py-2 px-3 rounded-t-xl"
+                 :class="openDropdown === 'mattresses' ? 'bg-[#FAF6EE] text-[#D05228] border-t-2 border-x-2 border-[#292522]' : (isNavItemActive('mattresses') ? 'text-brand-terracotta' : '')">
+                <span class="relative overflow-hidden py-1">
+                  MATTRESSES
+                  <span class="absolute bottom-0 left-0 w-full h-[2px] bg-brand-terracotta transition-transform duration-300 origin-left" :class="(isNavItemActive('mattresses') || openDropdown === 'mattresses') ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"></span>
+                </span>
+                <span @click.prevent.stop="openDropdown = (openDropdown === 'mattresses' ? null : 'mattresses')" class="p-1 cursor-pointer" title="Toggle Mattresses Menu">
+                  <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-300" :class="openDropdown === 'mattresses' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </span>
+              </a>
+
+              <div x-show="openDropdown === 'mattresses'" @click.outside="openDropdown = null"
+                   x-transition:enter="transition cubic-bezier(0.2, 0, 0, 1) duration-250"
+                   x-transition:enter-start="opacity-0 -translate-y-2 scale-98"
+                   x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                   x-transition:leave="transition ease-in duration-150"
+                   x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                   x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
+                   class="absolute top-full left-1/2 -translate-x-1/2 w-[920px] lg:w-[980px] xl:w-[1040px] max-w-[95vw] bg-[#FAF6EE] shadow-[0_25px_60px_-15px_rgba(41,37,34,0.18)] rounded-[22px] border-2 border-[#292522] p-6 lg:p-7 xl:p-8 z-50 origin-top text-left" style="display:none;">
+                <div class="grid grid-cols-[1.35fr_1.1fr_0.75fr_1.3fr] gap-0 divide-x divide-[#E5DDD0]">
+                  <div class="pr-5 lg:pr-6 xl:pr-7">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">Premium Mattress</span></div>
+                    <div class="space-y-0.5">
+                      <template x-for="item in [
+                        { name: 'Original', filter: '' },
+                        { name: 'Sense', filter: 'Sense' },
+                        { name: 'Flip', filter: '' },
+                        { name: 'Laxe', filter: 'Latex' },
+                        { name: 'Boing', filter: 'Spring' },
+                        { name: 'Sense Ortho Ultra', filter: 'Orthopedic' },
+                        { name: 'Laxe Nature Ultra', filter: 'Latex' },
+                        { name: 'Technic', filter: '' },
+                        { name: 'Technic Hybrid', filter: 'Spring' },
+                        { name: 'Napster Mini', filter: 'Single' }
+                      ]" :key="item.name">
+                        <a :href="'products.html?category=mattresses' + (item.filter ? '&filter=' + encodeURIComponent(item.filter) : '')" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors" x-text="item.name"></a>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="px-5 lg:px-6 xl:px-7">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">Luxurious Mattress</span></div>
+                    <div class="space-y-0.5">
+                      <template x-for="item in [
+                        { name: 'Luna Euro Top', filter: '' },
+                        { name: 'Luna', filter: '' },
+                        { name: 'Coco', filter: '' },
+                        { name: 'Nature Pro', filter: 'Latex' },
+                        { name: 'Prime', filter: '' },
+                        { name: 'Switch', filter: '' }
+                      ]" :key="item.name">
+                        <a :href="'products.html?category=mattresses' + (item.filter ? '&filter=' + encodeURIComponent(item.filter) : '')" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors" x-text="item.name"></a>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="px-5 lg:px-6 xl:px-7">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">By Size</span></div>
+                    <div class="space-y-0.5">
+                      <template x-for="sz in ['Single', 'Double', 'Queen', 'King']" :key="sz">
+                        <a :href="'products.html?category=mattresses&filter=' + encodeURIComponent(sz)" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors" x-text="sz"></a>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="pl-5 lg:pl-6 xl:pl-7">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">By Material</span></div>
+                    <div class="space-y-0.5">
+                      <template x-for="item in [
+                        { name: '6D Hexagon Grid Foam', filter: 'Foam' },
+                        { name: 'Pocket Springs', filter: 'Spring' },
+                        { name: 'BodyIQ Memory Foam', filter: 'Memory Foam' },
+                        { name: 'Natural Latex', filter: 'Latex' },
+                        { name: 'Foam (CertipurUS certified)', filter: 'Foam' },
+                        { name: 'Rubberised Coir', filter: 'Orthopedic' }
+                      ]" :key="item.name">
+                        <a :href="'products.html?category=mattresses&filter=' + encodeURIComponent(item.filter)" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors" x-text="item.name"></a>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- COTS -->
+            <div class="relative h-full flex items-center" @mouseenter="openDropdown = 'beds'" @mouseleave="openDropdown = null">
+              <a href="products.html?category=beds" @click="openDropdown = null"
+                 class="flex items-center space-x-1 text-[11px] xl:text-[12px] font-bold tracking-wide uppercase text-brand-charcoal hover:text-brand-terracotta transition group focus:outline-none py-2 px-3 rounded-t-xl"
+                 :class="openDropdown === 'beds' ? 'bg-[#FAF6EE] text-[#D05228] border-t-2 border-x-2 border-[#292522]' : (isNavItemActive('beds') ? 'text-brand-terracotta' : '')"
+                 aria-label="Cots">
+                <span class="relative overflow-hidden py-1">
+                  COTS
+                  <span class="absolute bottom-0 left-0 w-full h-[2px] bg-brand-terracotta transition-transform duration-300 origin-left" :class="(isNavItemActive('beds') || openDropdown === 'beds') ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"></span>
+                </span>
+                <span @click.prevent.stop="openDropdown = (openDropdown === 'beds' ? null : 'beds')" class="p-1 cursor-pointer" title="Toggle Cots Menu" aria-label="Toggle Cots Menu">
+                  <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-300" :class="openDropdown === 'beds' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </span>
+              </a>
+
+              <div x-show="openDropdown === 'beds'" @click.outside="openDropdown = null"
+                   x-transition:enter="transition cubic-bezier(0.2, 0, 0, 1) duration-250"
+                   x-transition:enter-start="opacity-0 -translate-y-2 scale-98"
+                   x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                   x-transition:leave="transition ease-in duration-150"
+                   x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                   x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
+                   class="absolute top-full left-1/2 -translate-x-1/2 w-[880px] lg:w-[940px] xl:w-[980px] max-w-[95vw] bg-[#FAF6EE] shadow-[0_25px_60px_-15px_rgba(41,37,34,0.18)] rounded-[22px] border-2 border-[#292522] p-6 lg:p-7 xl:p-8 z-50 origin-top text-left" style="display:none;">
+                <div class="grid grid-cols-[1.45fr_0.85fr_1.1fr_1.6fr] gap-0 divide-x divide-[#E5DDD0]">
+                  <div class="pr-5 lg:pr-6">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">By Name</span></div>
+                    <div class="space-y-0.5">
+                      <a href="product-detail.html?id=BSP-BED-001" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors">Upholstered Platform Cot</a>
+                      <a href="product-detail.html?id=BSP-BED-002" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors">Floor Divan Storage Cot</a>
+                      <a href="product-detail.html?id=BSP-BED-003" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors">Horizontal Channel Headboard Cot</a>
+                      <a href="product-detail.html?id=BSP-BED-004" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors">Diamond Tufted Headboard Cot</a>
+                      <a href="product-detail.html?id=BSP-BED-005" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors">Chesterfield Rolled Headboard Cot</a>
+                      <a href="product-detail.html?id=BSP-BED-006" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors">Polished Wood Frame Cot</a>
+                    </div>
+                  </div>
+                  <div class="px-5 lg:px-6">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">By Size</span></div>
+                    <div class="space-y-0.5">
+                      <template x-for="sz in ['Single', 'Double', 'Queen', 'King', 'Custom Size']" :key="sz">
+                        <a :href="'products.html?category=beds&filter=' + encodeURIComponent(sz)" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors" x-text="sz"></a>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="px-5 lg:px-6">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">By Finish / Material</span></div>
+                    <div class="space-y-0.5">
+                      <template x-for="mat in ['Textured Linen', 'Plush Velvet', 'Organic Boucle']" :key="mat">
+                        <a :href="'products.html?category=beds&filter=' + encodeURIComponent(mat)" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors" x-text="mat"></a>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="pl-5 lg:px-6">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">By Storage</span></div>
+                    <div class="space-y-0.5">
+                      <template x-for="stg in ['No Storage (Minimal Platform)', 'Built-in Underbed Drawers', 'German Gas-Lift Hydraulic Storage']" :key="stg">
+                        <a :href="'products.html?category=beds&filter=' + encodeURIComponent(stg)" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors" x-text="stg"></a>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PROTECTORS -->
+            <div class="relative h-full flex items-center" @mouseenter="openDropdown = 'protectors'" @mouseleave="openDropdown = null">
+              <a href="products.html?category=protectors" @click="openDropdown = null"
+                 class="flex items-center space-x-1 text-[11px] xl:text-[12px] font-bold tracking-wide uppercase text-brand-charcoal hover:text-brand-terracotta transition group focus:outline-none py-2 px-3 rounded-t-xl"
+                 :class="openDropdown === 'protectors' ? 'bg-[#FAF6EE] text-[#D05228] border-t-2 border-x-2 border-[#292522]' : (isNavItemActive('protectors') ? 'text-brand-terracotta' : '')">
+                <span class="relative overflow-hidden py-1">
+                  PROTECTORS
+                  <span class="absolute bottom-0 left-0 w-full h-[2px] bg-brand-terracotta transition-transform duration-300 origin-left" :class="(isNavItemActive('protectors') || openDropdown === 'protectors') ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"></span>
+                </span>
+                <span @click.prevent.stop="openDropdown = (openDropdown === 'protectors' ? null : 'protectors')" class="p-1 cursor-pointer" title="Toggle Protectors Menu">
+                  <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-300" :class="openDropdown === 'protectors' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </span>
+              </a>
+
+              <div x-show="openDropdown === 'protectors'" @click.outside="openDropdown = null"
+                   x-transition:enter="transition cubic-bezier(0.2, 0, 0, 1) duration-250"
+                   x-transition:enter-start="opacity-0 -translate-y-2 scale-98"
+                   x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                   x-transition:leave="transition ease-in duration-150"
+                   x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                   x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
+                   class="absolute top-full left-1/2 -translate-x-1/2 w-[540px] max-w-[95vw] bg-[#FAF6EE] shadow-[0_25px_60px_-15px_rgba(41,37,34,0.18)] rounded-[22px] border-2 border-[#292522] p-6 lg:p-7 z-50 origin-top text-left" style="display:none;">
+                <div class="grid grid-cols-[1.3fr_0.9fr] gap-0 divide-x divide-[#E5DDD0]">
+                  <div class="pr-5 lg:pr-6">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">Protector Types</span></div>
+                    <div class="space-y-0.5">
+                      <template x-for="item in [
+                        { name: 'All Protectors', filter: '' },
+                        { name: 'Waterproof Bamboo', filter: 'Waterproof' },
+                        { name: 'Premium Quilted Cover', filter: 'Quilted' },
+                        { name: 'Anti-Allergen Shield', filter: 'Anti-Allergen' },
+                        { name: 'Cool-Touch Breathable', filter: 'Cool-Touch' },
+                        { name: 'Fitted Terry Cotton', filter: 'Terry' },
+                        { name: 'Zippered Encasement', filter: 'Zippered' }
+                      ]" :key="item.name">
+                        <a :href="'products.html?category=protectors' + (item.filter ? '&filter=' + encodeURIComponent(item.filter) : '')" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors" x-text="item.name"></a>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="pl-5 lg:pl-6">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">By Size</span></div>
+                    <div class="space-y-0.5">
+                      <template x-for="sz in ['Single', 'Double', 'Queen', 'King']" :key="sz">
+                        <a :href="'products.html?category=protectors&filter=' + encodeURIComponent(sz)" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors" x-text="sz"></a>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PILLOWS -->
+            <div class="relative h-full flex items-center" @mouseenter="openDropdown = 'pillows'" @mouseleave="openDropdown = null">
+              <a href="products.html?category=pillows" @click="openDropdown = null"
+                 class="flex items-center space-x-1 text-[11px] xl:text-[12px] font-bold tracking-wide uppercase text-brand-charcoal hover:text-brand-terracotta transition group focus:outline-none py-2 px-3 rounded-t-xl"
+                 :class="openDropdown === 'pillows' ? 'bg-[#FAF6EE] text-[#D05228] border-t-2 border-x-2 border-[#292522]' : (isNavItemActive('pillows') ? 'text-brand-terracotta' : '')">
+                <span class="relative overflow-hidden py-1">
+                  PILLOWS
+                  <span class="absolute bottom-0 left-0 w-full h-[2px] bg-brand-terracotta transition-transform duration-300 origin-left" :class="(isNavItemActive('pillows') || openDropdown === 'pillows') ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"></span>
+                </span>
+                <span @click.prevent.stop="openDropdown = (openDropdown === 'pillows' ? null : 'pillows')" class="p-1 cursor-pointer" title="Toggle Pillows Menu">
+                  <i class="fa-solid fa-chevron-down text-[9px] transition-transform duration-300" :class="openDropdown === 'pillows' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </span>
+              </a>
+
+              <div x-show="openDropdown === 'pillows'" @click.outside="openDropdown = null"
+                   x-transition:enter="transition cubic-bezier(0.2, 0, 0, 1) duration-250"
+                   x-transition:enter-start="opacity-0 -translate-y-2 scale-98"
+                   x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                   x-transition:leave="transition ease-in duration-150"
+                   x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                   x-transition:leave-end="opacity-0 -translate-y-2 scale-98"
+                   class="absolute top-full left-1/2 -translate-x-1/2 w-[580px] max-w-[95vw] bg-[#FAF6EE] shadow-[0_25px_60px_-15px_rgba(41,37,34,0.18)] rounded-[22px] border-2 border-[#292522] p-6 lg:p-7 z-50 origin-top text-left" style="display:none;">
+                <div class="grid grid-cols-[1.4fr_0.85fr] gap-0 divide-x divide-[#E5DDD0]">
+                  <div class="pr-5 lg:pr-6">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">Pillow Types</span></div>
+                    <div class="space-y-0.5">
+                      <a href="products.html?category=pillows" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors">All Pillows</a>
+                      <template x-for="p in pillowsList" :key="p.code || p.id">
+                        <a :href="'product-detail.html?id=' + encodeURIComponent(p.code || p.id)" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal py-1.5 min-h-[36px] flex items-center transition-colors leading-tight" x-text="p.name"></a>
+                      </template>
+                    </div>
+                  </div>
+                  <div class="pl-5 lg:pl-6">
+                    <div class="mb-3.5"><span class="text-xs sm:text-[13px] font-bold text-[#D05228] pb-1 border-b border-[#E5DDD0] inline-block font-sans tracking-wide">By Size</span></div>
+                    <div class="space-y-0.5">
+                      <template x-for="sz in ['Standard (24x16 inch)', 'Pack of 2 (27x17 inch)']" :key="sz">
+                        <a :href="'products.html?category=pillows&filter=' + encodeURIComponent(sz)" class="block w-full text-left text-[13px] sm:text-[14px] text-[#292522] hover:text-[#D05228] font-normal h-9 sm:h-10 flex items-center transition-colors" x-text="sz"></a>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </nav>
+
+          <!-- Divider -->
+          <div class="h-5 w-[1px] bg-gray-200 mx-4 xl:mx-5"></div>
+
+          <!-- Action Icons -->
+          <div class="flex items-center space-x-5">
+            <button @click="searchOpen = true; window.scrollTo({top:0})" class="text-brand-charcoal hover:text-brand-terracotta transition-transform duration-300 hover:-translate-y-[2px] focus:outline-none" aria-label="Search">
+              <i class="fa-solid fa-magnifying-glass text-[15px] xl:text-[16px]"></i>
+            </button>
+            <a href="cart.html" class="relative text-brand-charcoal hover:text-brand-terracotta transition-transform duration-300 hover:-translate-y-[2px] focus:outline-none" aria-label="Shopping Cart">
+              <i class="fa-solid fa-cart-shopping text-[15px] xl:text-[16px]"></i>
+              <span x-show="$store.cart && $store.cart.count > 0" x-text="$store.cart ? $store.cart.count : 0" style="display:none;" class="absolute -top-2 -right-2 w-4 h-4 flex items-center justify-center text-[9px] font-bold text-white bg-brand-terracotta rounded-full shadow-sm"></span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hamburger Side Panel -->
+    <div x-show="hamburgerOpen" style="display:none;" class="relative z-[110]" x-effect="document.body.style.overflow = hamburgerOpen ? 'hidden' : ''">
+      <div x-show="hamburgerOpen" class="fixed inset-0 bg-black/60 backdrop-blur-sm" @click="hamburgerOpen = false" x-transition.opacity></div>
+      <div class="fixed inset-y-0 left-0 w-full bg-[#151312] text-white shadow-2xl flex flex-col z-[120]" x-transition:enter="transform transition ease-in-out duration-300" x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transform transition ease-in-out duration-300" x-transition:leave-start="translate-x-0" x-transition:leave-end="-translate-x-full">
+        <div class="p-4 border-b border-white/10 flex justify-between items-center bg-[#151312]">
+          <div class="flex items-center">
+            <button @click="hamburgerOpen = false" class="text-white hover:text-brand-terracotta mr-4" aria-label="Close Mobile Menu"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <a href="index.html" @click="hamburgerOpen = false" aria-label="Backspace Home">
+              <img src="./public/images/backspace-logo.png" alt="Backspace" class="h-6 w-auto object-contain brightness-0 invert">
+            </a>
+          </div>
+          <div class="flex items-center space-x-4">
+            <button @click="callSupport()" class="text-white hover:text-brand-terracotta transition" aria-label="Call Support"><i class="fa-solid fa-phone text-lg"></i></button>
+            <button @click="waSupport()" class="text-white hover:text-[#25D366] transition" aria-label="WhatsApp Support"><i class="fa-brands fa-whatsapp text-xl"></i></button>
+            <button @click="hamburgerOpen = false; searchOpen = true; window.scrollTo({top:0})" class="text-white hover:text-brand-terracotta transition" aria-label="Search"><i class="fa-solid fa-magnifying-glass text-lg"></i></button>
+            <a href="cart.html" @click="hamburgerOpen = false" class="relative text-white hover:text-brand-terracotta transition" aria-label="Shopping Cart">
+              <i class="fa-solid fa-cart-shopping text-lg"></i>
+              <span x-show="$store.cart && $store.cart.count > 0" x-text="$store.cart ? $store.cart.count : 0" style="display:none;" class="absolute -top-2 -right-2 px-1.5 py-0.5 text-[10px] font-bold text-white bg-brand-terracotta rounded-full shadow-sm"></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto hide-scroll bg-[#1a1716] pb-20">
+          <!-- Call Us -->
+          <div class="flex p-4 gap-3 mt-2">
+            <button @click="callSupport()" class="flex-1 bg-white/5 rounded-2xl p-4 flex items-center justify-center border border-white/10 hover:bg-white/10 transition group">
+              <div class="w-10 h-10 rounded-full bg-brand-terracotta/20 flex items-center justify-center mr-3 group-hover:scale-110 transition"><i class="fa-solid fa-phone text-brand-terracotta"></i></div>
+              <span class="font-bold text-sm tracking-widest uppercase">Call Us</span>
+            </button>
+          </div>
+
+          <!-- 5-Category Grid -->
+          <div class="px-4 mb-6">
+            <div class="grid grid-cols-2 gap-3">
+              <template x-for="cat in [
+                { name: 'MATTRESSES', key: 'mattresses', href: 'products.html?category=mattresses', img: './public/images/mattresses/orthopedic-support/thickness.jpg' },
+                { name: 'COTS', key: 'beds', href: 'products.html?category=beds', img: './public/images/beds/bed-001.jpg' },
+                { name: 'PILLOWS', key: 'pillows', href: 'products.html?category=pillows', img: './public/images/mattresses/cool-gel/thickness.jpg' },
+                { name: 'PROTECTORS', key: 'protectors', href: 'products.html?category=protectors', img: './public/images/mattresses/comfort-foam/thickness.jpg' },
+                { name: 'SOFAS', key: 'sofas', href: 'products.html?category=sofas', badge: 'Coming soon', img: './public/images/sofa-coming-soon.jpg' }
+              ]" :key="cat.key">
+                <a :href="cat.href" @click="hamburgerOpen = false" class="rounded-2xl p-4 flex flex-col items-center justify-center gap-2 transition group active:scale-95 relative" :class="[cat.key === 'sofas' ? 'col-span-2' : '', isNavItemActive(cat.key) ? 'bg-brand-terracotta/20 border-2 border-brand-terracotta text-brand-terracotta' : 'bg-white/5 border border-white/10 hover:bg-white/10 text-white']">
+                  <span x-show="cat.badge" x-text="cat.badge" class="absolute top-2.5 right-2.5 text-[9px] font-bold bg-brand-terracotta/20 text-brand-terracotta px-2 py-0.5 rounded-full"></span>
+                  <div class="w-14 h-14 rounded-full bg-black/30 overflow-hidden group-hover:scale-110 transition" :class="isNavItemActive(cat.key) ? 'ring-2 ring-brand-terracotta' : ''">
+                    <img :src="cat.img" :alt="cat.name" class="w-full h-full object-cover" :class="isNavItemActive(cat.key) ? 'opacity-100' : 'opacity-70'">
+                  </div>
+                  <span class="font-bold text-[10px] tracking-widest uppercase text-center" :class="isNavItemActive(cat.key) ? 'text-brand-terracotta font-extrabold' : 'text-white'" x-text="cat.name"></span>
+                </a>
+              </template>
+            </div>
+          </div>
+
+          <!-- Mattresses Accordion -->
+          <div class="px-4 mb-6" x-data="{ openMattressGroup: null }">
+            <div class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden p-2">
+              <div class="px-3 py-2 flex items-center justify-between border-b border-white/10">
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-terracotta flex items-center gap-2"><i class="fa-solid fa-layer-group text-xs"></i> Mattresses Mega-Menu</span>
+                <a href="products.html?category=mattresses" @click="hamburgerOpen = false" class="text-[10px] font-bold text-gray-400 hover:text-white uppercase tracking-wider">All Mattresses &rarr;</a>
+              </div>
+              <div class="border-b border-white/5">
+                <button @click="openMattressGroup = (openMattressGroup === 'size' ? null : 'size')" class="w-full px-3 py-2.5 flex items-center justify-between text-left text-xs font-bold tracking-wide uppercase text-white hover:text-brand-terracotta transition">
+                  <span>By Size</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300" :class="openMattressGroup === 'size' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </button>
+                <div x-show="openMattressGroup === 'size'" x-collapse class="px-3 pb-2 space-y-1 text-xs text-gray-300">
+                  <template x-for="sz in ['Single', 'Double', 'Queen', 'King']" :key="sz">
+                    <a :href="'products.html?category=mattresses&filter=' + encodeURIComponent(sz)" class="block w-full text-left py-1 hover:text-brand-terracotta transition" x-text="sz"></a>
+                  </template>
+                </div>
+              </div>
+              <div>
+                <button @click="openMattressGroup = (openMattressGroup === 'material' ? null : 'material')" class="w-full px-3 py-2.5 flex items-center justify-between text-left text-xs font-bold tracking-wide uppercase text-white hover:text-brand-terracotta transition">
+                  <span>By Material</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300" :class="openMattressGroup === 'material' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </button>
+                <div x-show="openMattressGroup === 'material'" x-collapse class="px-3 pb-2 space-y-1 text-xs text-gray-300">
+                  <template x-for="item in [
+                    { name: '6D Hexagon Grid Foam', filter: 'Foam' },
+                    { name: 'Pocket Springs', filter: 'Spring' },
+                    { name: 'BodyIQ Memory Foam', filter: 'Memory Foam' },
+                    { name: 'Natural Latex', filter: 'Latex' },
+                    { name: 'Rubberised Coir', filter: 'Orthopedic' }
+                  ]" :key="item.name">
+                    <a :href="'products.html?category=mattresses&filter=' + encodeURIComponent(item.filter)" class="block w-full text-left py-1 hover:text-brand-terracotta transition" x-text="item.name"></a>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cots Accordion -->
+          <div class="px-4 mb-6" x-data="{ openBedGroup: null }">
+            <div class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden p-2">
+              <div class="px-3 py-2 flex items-center justify-between border-b border-white/10">
+                <a href="products.html?category=beds" @click="hamburgerOpen = false" class="text-xs font-bold uppercase tracking-widest text-brand-terracotta flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-bed text-xs"></i> Cots Menu</a>
+                <a href="products.html?category=beds" @click="hamburgerOpen = false" class="text-[10px] font-bold text-gray-400 hover:text-white uppercase tracking-wider">All Cots &rarr;</a>
+              </div>
+              <div class="border-b border-white/5">
+                <button @click="openBedGroup = (openBedGroup === 'name' ? null : 'name')" class="w-full px-3 py-2.5 flex items-center justify-between text-left text-xs font-bold tracking-wide uppercase text-white hover:text-brand-terracotta transition">
+                  <span>By Name</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300" :class="openBedGroup === 'name' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </button>
+                <div x-show="openBedGroup === 'name'" x-collapse class="px-3 pb-2 space-y-1 text-xs text-gray-300">
+                  <a href="product-detail.html?id=BSP-BED-001" class="block w-full text-left py-1 hover:text-brand-terracotta transition">Upholstered Platform Cot</a>
+                  <a href="product-detail.html?id=BSP-BED-002" class="block w-full text-left py-1 hover:text-brand-terracotta transition">Floor Divan Storage Cot</a>
+                  <a href="product-detail.html?id=BSP-BED-003" class="block w-full text-left py-1 hover:text-brand-terracotta transition">Horizontal Channel Headboard Cot</a>
+                  <a href="product-detail.html?id=BSP-BED-004" class="block w-full text-left py-1 hover:text-brand-terracotta transition">Diamond Tufted Headboard Cot</a>
+                  <a href="product-detail.html?id=BSP-BED-005" class="block w-full text-left py-1 hover:text-brand-terracotta transition">Chesterfield Rolled Headboard Cot</a>
+                  <a href="product-detail.html?id=BSP-BED-006" class="block w-full text-left py-1 hover:text-brand-terracotta transition">Polished Wood Frame Cot</a>
+                </div>
+              </div>
+              <div class="border-b border-white/5">
+                <button @click="openBedGroup = (openBedGroup === 'size' ? null : 'size')" class="w-full px-3 py-2.5 flex items-center justify-between text-left text-xs font-bold tracking-wide uppercase text-white hover:text-brand-terracotta transition">
+                  <span>By Size</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300" :class="openBedGroup === 'size' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </button>
+                <div x-show="openBedGroup === 'size'" x-collapse class="px-3 pb-2 space-y-1 text-xs text-gray-300">
+                  <template x-for="sz in ['Single', 'Double', 'Queen', 'King', 'Custom Size']" :key="sz">
+                    <a :href="'products.html?category=beds&filter=' + encodeURIComponent(sz)" class="block w-full text-left py-1 hover:text-brand-terracotta transition" x-text="sz"></a>
+                  </template>
+                </div>
+              </div>
+              <div class="border-b border-white/5">
+                <button @click="openBedGroup = (openBedGroup === 'material' ? null : 'material')" class="w-full px-3 py-2.5 flex items-center justify-between text-left text-xs font-bold tracking-wide uppercase text-white hover:text-brand-terracotta transition">
+                  <span>By Finish / Material</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300" :class="openBedGroup === 'material' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </button>
+                <div x-show="openBedGroup === 'material'" x-collapse class="px-3 pb-2 space-y-1 text-xs text-gray-300">
+                  <template x-for="mat in ['Textured Linen', 'Plush Velvet', 'Organic Boucle']" :key="mat">
+                    <a :href="'products.html?category=beds&filter=' + encodeURIComponent(mat)" class="block w-full text-left py-1 hover:text-brand-terracotta transition" x-text="mat"></a>
+                  </template>
+                </div>
+              </div>
+              <div>
+                <button @click="openBedGroup = (openBedGroup === 'storage' ? null : 'storage')" class="w-full px-3 py-2.5 flex items-center justify-between text-left text-xs font-bold tracking-wide uppercase text-white hover:text-brand-terracotta transition">
+                  <span>By Storage</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300" :class="openBedGroup === 'storage' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </button>
+                <div x-show="openBedGroup === 'storage'" x-collapse class="px-3 pb-2 space-y-1 text-xs text-gray-300">
+                  <template x-for="stg in ['No Storage (Minimal Platform)', 'Built-in Underbed Drawers', 'German Gas-Lift Hydraulic Storage']" :key="stg">
+                    <a :href="'products.html?category=beds&filter=' + encodeURIComponent(stg)" class="block w-full text-left py-1 hover:text-brand-terracotta transition" x-text="stg"></a>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Protectors Accordion -->
+          <div class="px-4 mb-6" x-data="{ openProtectorGroup: null }">
+            <div class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden p-2">
+              <div class="px-3 py-2 flex items-center justify-between border-b border-white/10">
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-terracotta flex items-center gap-2"><i class="fa-solid fa-shield-halved text-xs"></i> Protectors Menu</span>
+                <a href="products.html?category=protectors" @click="hamburgerOpen = false" class="text-[10px] font-bold text-gray-400 hover:text-white uppercase tracking-wider">All Protectors &rarr;</a>
+              </div>
+              <div>
+                <button @click="openProtectorGroup = (openProtectorGroup === 'types' ? null : 'types')" class="w-full px-3 py-2.5 flex items-center justify-between text-left text-xs font-bold tracking-wide uppercase text-white hover:text-brand-terracotta transition">
+                  <span>Protector Types</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300" :class="openProtectorGroup === 'types' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </button>
+                <div x-show="openProtectorGroup === 'types'" x-collapse class="px-3 pb-2 space-y-1 text-xs text-gray-300">
+                  <template x-for="item in [
+                    { name: 'All Protectors', filter: '' },
+                    { name: 'Waterproof Bamboo', filter: 'Waterproof' },
+                    { name: 'Premium Quilted Cover', filter: 'Quilted' },
+                    { name: 'Anti-Allergen Shield', filter: 'Anti-Allergen' }
+                  ]" :key="item.name">
+                    <a :href="'products.html?category=protectors' + (item.filter ? '&filter=' + encodeURIComponent(item.filter) : '')" class="block w-full text-left py-1 hover:text-brand-terracotta transition" x-text="item.name"></a>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pillows Accordion -->
+          <div class="px-4 mb-6" x-data="{ openPillowGroup: null }">
+            <div class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden p-2">
+              <div class="px-3 py-2 flex items-center justify-between border-b border-white/10">
+                <span class="text-xs font-bold uppercase tracking-widest text-brand-terracotta flex items-center gap-2"><i class="fa-solid fa-cloud text-xs"></i> Pillows Menu</span>
+                <a href="products.html?category=pillows" @click="hamburgerOpen = false" class="text-[10px] font-bold text-gray-400 hover:text-white uppercase tracking-wider">All Pillows &rarr;</a>
+              </div>
+              <div>
+                <button @click="openPillowGroup = (openPillowGroup === 'types' ? null : 'types')" class="w-full px-3 py-2.5 flex items-center justify-between text-left text-xs font-bold tracking-wide uppercase text-white hover:text-brand-terracotta transition">
+                  <span>Pillow Types</span>
+                  <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300" :class="openPillowGroup === 'types' ? 'rotate-180 text-brand-terracotta' : ''"></i>
+                </button>
+                <div x-show="openPillowGroup === 'types'" x-collapse class="px-3 pb-2 space-y-1 text-xs text-gray-300">
+                  <a href="products.html?category=pillows" class="block w-full text-left py-1 hover:text-brand-terracotta transition">All Pillows</a>
+                  <template x-for="p in pillowsList" :key="p.code || p.id">
+                    <a :href="'product-detail.html?id=' + encodeURIComponent(p.code || p.id)" class="block w-full text-left py-1 hover:text-brand-terracotta transition" x-text="p.name"></a>
+                  </template>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-    <div x-show="mobileMenuOpen" x-collapse class="md:hidden bg-cream border-b border-gray-200" x-cloak>
-      <div class="px-4 pt-2 pb-6 space-y-1 shadow-inner">
-        <a href="index.html" class="block px-3 py-3 font-medium text-gray-600">Home</a>
-        <a href="products.html?category=mattresses" class="block px-3 py-3 font-medium text-gray-600">Mattresses</a>
-        <a href="products.html?category=beds" class="block px-3 py-3 font-medium text-gray-600">Beds</a>
-        <a href="bulk-solutions.html" class="block px-3 py-3 font-medium text-gray-600">Bulk Orders</a>
+
+    <!-- Search Overlay -->
+    <div x-show="searchOpen" style="display:none;" class="relative z-[130]">
+      <div class="fixed inset-0 bg-black/80 backdrop-blur-sm" @click="searchOpen = false" x-transition.opacity></div>
+      <div class="fixed top-0 left-0 w-full bg-white p-6 shadow-2xl rounded-b-3xl" x-transition:enter="transform transition ease-out duration-300" x-transition:enter-start="-translate-y-full" x-transition:enter-end="translate-y-0" x-transition:leave="transform transition ease-in duration-200" x-transition:leave-start="translate-y-0" x-transition:leave-end="-translate-y-full">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-bold text-brand-charcoal">Search Backspace.co</h3>
+          <button @click="searchOpen = false" class="text-gray-400 hover:text-brand-charcoal" aria-label="Close Search"><i class="fa-solid fa-xmark text-xl"></i></button>
+        </div>
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+          <input type="text" x-model="searchQuery" @keydown.enter="submitSearch()" placeholder="Search mattresses, cots, pillows..." class="w-full border-2 border-gray-100 rounded-2xl pl-12 pr-4 py-4 focus:outline-none focus:border-brand-terracotta text-brand-charcoal font-bold bg-brand-ivory transition">
+          <button @click="submitSearch()" class="absolute right-4 top-1/2 transform -translate-y-1/2 text-brand-terracotta font-bold text-xs uppercase tracking-widest hover:underline">Search</button>
+        </div>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <span class="text-xs font-bold text-gray-400 uppercase tracking-widest w-full mb-2">Popular Searches</span>
+          <template x-for="term in ['Orthopedic', 'Upholstered', 'Memory Foam', 'King']" :key="term">
+            <button @click="submitSearch(term)" class="bg-gray-100 px-4 py-2 rounded-full text-xs font-bold text-brand-charcoal hover:bg-gray-200 transition" x-text="term"></button>
+          </template>
+        </div>
       </div>
     </div>
-  </nav>
+  </div>
 
   <main class="flex-grow max-w-7xl mx-auto px-4 w-full py-16" x-data="productDetail()">
     <template x-if="!product">

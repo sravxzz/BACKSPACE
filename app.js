@@ -733,10 +733,6 @@ function appData() {
                 return false;
             }
             
-            if (item === 'support') {
-                return page === 'support';
-            }
-            
             return false;
         },
         

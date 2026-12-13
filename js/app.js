@@ -108,25 +108,51 @@ document.addEventListener('alpine:init', () => {
   });
 });
 
+function getCatalogSource() {
+  if (typeof window !== 'undefined' && window.BACKSPACE_CATALOGUE && window.BACKSPACE_CATALOGUE.length) {
+    return window.BACKSPACE_CATALOGUE;
+  }
+  if (typeof window !== 'undefined' && window.ProductsAPI && Array.isArray(window.ProductsAPI.STATIC_FALLBACK_PRODUCTS) && window.ProductsAPI.STATIC_FALLBACK_PRODUCTS.length) {
+    return window.ProductsAPI.STATIC_FALLBACK_PRODUCTS;
+  }
+  return products;
+}
+
+function normalizeCatalogProduct(p) {
+  if (!p) return p;
+  if (!p.priceStr && p.price) {
+    p.priceStr = '₹' + Number(p.price).toLocaleString('en-IN');
+  }
+  if (!p.type) {
+    p.type = p.subCategory || p.subcategory || p.collection || p.category;
+  }
+  if (!p.shortDesc) {
+    p.shortDesc = p.short_desc || p.shortDescription || p.desc || p.description || '';
+  }
+  if (!p.image && p.images) {
+    p.image = Array.isArray(p.images) ? p.images[0] : (p.images.main || '');
+  }
+  return p;
+}
+
 window.getProduct = (id) => {
   if (!id) return null;
-  const list = (typeof window !== 'undefined' && window.BACKSPACE_CATALOGUE && window.BACKSPACE_CATALOGUE.length) 
-    ? window.BACKSPACE_CATALOGUE 
-    : products;
+  const list = getCatalogSource();
   const target = String(id).toLowerCase().trim();
-  return list.find(p => 
+  const found = list.find(p => 
     String(p.id).toLowerCase() === target || 
     (p.code && p.code.toLowerCase() === target) || 
     (p.oldCode && p.oldCode.toLowerCase() === target) ||
     (p.slug && p.slug.toLowerCase() === target)
   );
+  return found ? normalizeCatalogProduct(found) : null;
 };
 
 window.getProductsByCategory = (category) => {
-  const list = (typeof window !== 'undefined' && window.BACKSPACE_CATALOGUE && window.BACKSPACE_CATALOGUE.length) 
-    ? window.BACKSPACE_CATALOGUE 
-    : products;
-  if (!category || category.toLowerCase() === 'all') return list;
+  const list = getCatalogSource();
+  if (!category || category.toLowerCase() === 'all') {
+    return list.map(normalizeCatalogProduct);
+  }
   const cat = category.toLowerCase().trim();
   return list.filter(p => {
     const pCat = (p.category || '').toLowerCase();
@@ -136,7 +162,76 @@ window.getProductsByCategory = (category) => {
     if (cat === 'protectors' || cat === 'protector') return pCat === 'protectors' || pMain === 'protectors' || (p.code && p.code.startsWith('BSP-PRO'));
     if (cat === 'pillows' || cat === 'pillow') return pCat === 'pillows' || pMain === 'pillows' || (p.code && p.code.startsWith('BSP-PIL'));
     return pCat === cat || pMain === cat;
-  });
+  }).map(normalizeCatalogProduct);
+};
+
+window.siteNavbar = () => {
+  const defaultPillows = [
+    { id: 401, code: 'BSP-PIL-001', name: 'BACKSPACE Ergonomic Memory Foam Contour Pillow' },
+    { id: 402, code: 'BSP-PIL-002', name: 'BACKSPACE Cool Gel Infused Ortho Pillow' },
+    { id: 403, code: 'BSP-PIL-003', name: 'BACKSPACE 100% Natural Organic Latex Pillow' },
+    { id: 404, code: 'BSP-PIL-004', name: 'BACKSPACE Microfiber Cloud Sleeping Pillow (Set of 2)' },
+    { id: 405, code: 'BSP-PIL-005', name: 'BACKSPACE Cervical Neck Support Pillow' },
+    { id: 406, code: 'BSP-PIL-006', name: 'BACKSPACE Bamboo Fibre Comfort Pillow' }
+  ];
+  return {
+    openDropdown: null,
+    scrollY: 0,
+    hamburgerOpen: false,
+    searchOpen: false,
+    searchQuery: new URLSearchParams(window.location.search).get('search') || '',
+    get pillowsList() {
+      const list = getCatalogSource();
+      const found = list.filter(item =>
+        (item.mainCategory === 'Pillows' || (item.category || '').toUpperCase() === 'PILLOWS' || (item.code && item.code.startsWith('BSP-PIL')))
+      );
+      return found.length ? found : defaultPillows;
+    },
+    isNavItemActive(item) {
+      const path = (window.location.pathname || '').toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      if (path.endsWith('products.html') || path.endsWith('/products')) {
+        const cat = (params.get('category') || 'mattresses').toLowerCase().trim();
+        if (item === 'all') return cat === 'all';
+        if (item === 'mattresses') return cat === 'mattresses' || cat === 'mattress';
+        if (item === 'beds') return cat === 'beds' || cat === 'bed';
+        if (item === 'protectors') return cat === 'protectors' || cat === 'protector';
+        if (item === 'pillows') return cat === 'pillows' || cat === 'pillow';
+        return false;
+      }
+      if (path.endsWith('product-detail.html') || path.endsWith('/product-detail')) {
+        const prod = window.getProduct(params.get('id'));
+        if (!prod) return false;
+        const pCat = (prod.category || '').toLowerCase();
+        const pMain = (prod.mainCategory || '').toLowerCase();
+        const code = (prod.code || '').toUpperCase();
+        if (item === 'beds') return pCat === 'beds' || pMain === 'beds' || code.startsWith('BSP-BED');
+        if (item === 'mattresses') return pCat === 'mattresses' || pMain === 'mattresses' || code.startsWith('BSP-MAT');
+        if (item === 'protectors') return pCat === 'protectors' || pMain === 'protectors' || code.startsWith('BSP-PRO');
+        if (item === 'pillows') return pCat === 'pillows' || pMain === 'pillows' || code.startsWith('BSP-PIL');
+        return false;
+      }
+      if (item === 'home' && (path === '/' || path.endsWith('index.html'))) {
+        return true;
+      }
+      return false;
+    },
+    submitSearch(term) {
+      const q = (term !== undefined ? term : this.searchQuery || '').trim();
+      this.searchOpen = false;
+      if (q) {
+        window.location.href = 'products.html?category=all&search=' + encodeURIComponent(q);
+      } else {
+        window.location.href = 'products.html?category=all';
+      }
+    },
+    callSupport() {
+      window.location.href = 'tel:6300946652';
+    },
+    waSupport() {
+      window.open('https://wa.me/916300946652?text=' + encodeURIComponent('Hello Backspace Go, I would like to know more about your products.'), '_blank');
+    }
+  };
 };
 
 window.showToast = (msg) => {

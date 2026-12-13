@@ -57,3 +57,9 @@ All 6 pillow product images are specifically curated to represent authentic pill
 | `BSP-PIL-004` | BACKSPACE Microfiber Cloud Sleeping Pillow (Set of 2) | `pillow-microfiber-cloud.webp` | 301:201 | 903×603 | Set of 2 plush luxury sleeping pillows propped on neutral upholstered headboard | [https://unsplash.com/photos/1625334782252-da92af3ad887](https://unsplash.com/photos/1625334782252-da92af3ad887) | Point3D Commercial Imaging Ltd | Unsplash License (Free commercial & non-commercial use) |
 | `BSP-PIL-005` | BACKSPACE Cervical Neck Support Pillow | `pillow-cervical-support.webp` | 301:201 | 903×603 | Multi-layer comfort pillow stack displaying high-resilience cervical contour loft | [https://unsplash.com/photos/1737094661981-baad6b211852](https://unsplash.com/photos/1737094661981-baad6b211852) | Unsplash Community Asset | Unsplash License (Free commercial & non-commercial use) |
 | `BSP-PIL-006` | BACKSPACE Bamboo Fibre Comfort Pillow | `pillow-bamboo-fibre.webp` | 301:201 | 903×603 | Pair of breathable, sustainable bamboo-blend sleeping pillows in soft cotton casing | [https://unsplash.com/photos/1584383009987-d099f76055aa](https://unsplash.com/photos/1584383009987-d099f76055aa) | Unsplash Community Asset | Unsplash License (Free commercial & non-commercial use) |
+
+## All Categories Mega-Menu Imagery
+
+| Category | Filename | Dimensions | Description | Source URL | License |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Sofas (Coming soon)** | `public/images/sofa-coming-soon.jpg` | 900×600 | Minimalist velvet three-seat sofa on hardwood floor | [https://images.unsplash.com/photo-1555041469-a586c61ea9bc](https://images.unsplash.com/photo-1555041469-a586c61ea9bc) | Unsplash License (Free commercial & non-commercial use) |
