@@ -241,6 +241,19 @@
                 </span>
               </a>
             </div>
+
+            <!-- SOFAS -->
+            <div class="h-full flex items-center">
+              <a href="products.html?category=sofas" @click="openDropdown = null"
+                 class="flex items-center text-[11px] xl:text-[12px] font-bold tracking-wide uppercase text-brand-charcoal hover:text-brand-terracotta transition group focus:outline-none py-2 px-2 xl:px-3"
+                 :class="isNavItemActive('sofas') ? 'text-brand-terracotta' : ''"
+                 aria-label="Sofas">
+                <span class="relative overflow-hidden py-1">
+                  SOFAS
+                  <span class="absolute bottom-0 left-0 w-full h-[2px] bg-brand-terracotta transition-transform duration-300 origin-left" :class="isNavItemActive('sofas') ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"></span>
+                </span>
+              </a>
+            </div>
           </nav>
 
           <!-- Divider -->

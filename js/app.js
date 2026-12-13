@@ -182,6 +182,7 @@ window.siteNavbar = () => {
         if (item === 'beds') return cat === 'beds' || cat === 'bed';
         if (item === 'protectors') return cat === 'protectors' || cat === 'protector';
         if (item === 'pillows') return cat === 'pillows' || cat === 'pillow';
+        if (item === 'sofas') return cat === 'sofas' || cat === 'sofa';
         return false;
       }
       if (path.endsWith('product-detail.html') || path.endsWith('/product-detail')) {

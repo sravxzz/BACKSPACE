@@ -287,6 +287,19 @@
                         </button>
                     </div>
 
+                    <!-- 9. SOFAS -->
+                    <div class="h-full flex items-center">
+                        <a href="products.html?category=sofas" @click="openDropdown = null" 
+                           class="flex items-center text-[11px] xl:text-[12px] font-bold tracking-wide uppercase text-brand-charcoal hover:text-brand-terracotta transition group focus:outline-none py-2 px-2 xl:px-3" 
+                           :class="isNavItemActive('sofas') ? 'text-brand-terracotta' : ''"
+                           aria-label="Sofas">
+                            <span class="relative overflow-hidden py-1">
+                                SOFAS
+                                <span class="absolute bottom-0 left-0 w-full h-[2px] bg-brand-terracotta transition-transform duration-300 origin-left" :class="isNavItemActive('sofas') ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"></span>
+                            </span>
+                        </a>
+                    </div>
+
                 </nav>
 
                 <!-- Divider -->
@@ -5513,244 +5526,6 @@ function singleBedApp() {
         window.singleBedApp = singleBedApp;
     </script>
 
-        <!-- ================= SECTION 1: SHOP BY CATEGORY ================= -->
-        <section class="py-14 sm:py-20 lg:py-24 bg-[#F7F4EF] border-b border-[#E6DFD6]/60">
-            <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Section Header -->
-                <div class="max-w-2xl mb-10 md:mb-14">
-                    <span class="text-[#B85C38] tracking-[0.22em] text-xs font-bold uppercase block mb-3">SHOP BY CATEGORY</span>
-                    <h2 class="text-[#292522] font-serif font-medium leading-[1.15]" style="font-size: clamp(28px, 3.2vw, 44px);">Everything for a better night’s sleep</h2>
-                </div>
-
-                <!-- 4 Rounded Image Tiles (2x2 Mobile/Tablet, 4 Cols Desktop) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6">
-                    <!-- Category Tile: Mattresses -->
-                    <div @click="goToPage('shop', 'Mattresses')" 
-                         class="group relative overflow-hidden rounded-[24px] bg-[#FFFCF7] border border-[#E6DFD6] p-4 sm:p-5 flex flex-col justify-between cursor-pointer hover:shadow-[0_16px_36px_-8px_rgba(70,50,30,0.12)] hover:-translate-y-1.5 transition-all duration-300">
-                        <div class="relative overflow-hidden rounded-[18px] bg-[#F1EBE3] aspect-[4/3] mb-4">
-                            <img src="./public/images/mattresses/cloud-memory-foam/main.jpg" 
-                                 alt="BACKSPACE Premium Orthopedic Memory Foam Mattress" 
-                                 loading="lazy"
-                                 class="w-full h-full object-cover rounded-[18px] transition-transform duration-700 ease-out group-hover:scale-105">
-                        </div>
-                        <div class="flex items-end justify-between gap-3 pt-1">
-                            <div>
-                                <h3 class="font-serif text-[22px] sm:text-[24px] font-medium text-[#292522] group-hover:text-[#B85C38] transition-colors leading-snug">Mattresses</h3>
-                                <p class="text-xs sm:text-[13px] text-[#77716B] mt-1 font-sans leading-relaxed line-clamp-2">BodyIQ adaptive foam and targeted orthopedic spinal alignment.</p>
-                            </div>
-                            <span class="w-10 h-10 rounded-full border border-[#E6DFD6] bg-[#F7F4EF] group-hover:bg-[#B85C38] group-hover:border-[#B85C38] text-[#292522] group-hover:text-white flex items-center justify-center shrink-0 shadow-sm transition-all duration-300" aria-label="Explore Mattresses">
-                                <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Category Tile: Beds -->
-                    <div @click="goToPage('beds')" 
-                         class="group relative overflow-hidden rounded-[24px] bg-[#FFFCF7] border border-[#E6DFD6] p-4 sm:p-5 flex flex-col justify-between cursor-pointer hover:shadow-[0_16px_36px_-8px_rgba(70,50,30,0.12)] hover:-translate-y-1.5 transition-all duration-300">
-                        <div class="relative overflow-hidden rounded-[18px] bg-[#F1EBE3] aspect-[4/3] mb-4">
-                            <img src="./public/images/beds/bed-001.jpg" 
-                                 alt="BACKSPACE Handcrafted Upholstered Platform Bed Frame" 
-                                 loading="lazy"
-                                 class="w-full h-full object-cover rounded-[18px] transition-transform duration-700 ease-out group-hover:scale-105">
-                        </div>
-                        <div class="flex items-end justify-between gap-3 pt-1">
-                            <div>
-                                <h3 class="font-serif text-[22px] sm:text-[24px] font-medium text-[#292522] group-hover:text-[#B85C38] transition-colors leading-snug">Beds</h3>
-                                <p class="text-xs sm:text-[13px] text-[#77716B] mt-1 font-sans leading-relaxed line-clamp-2">Handcrafted platform frames, designer headboards, and custom storage divans.</p>
-                            </div>
-                            <span class="w-10 h-10 rounded-full border border-[#E6DFD6] bg-[#F7F4EF] group-hover:bg-[#B85C38] group-hover:border-[#B85C38] text-[#292522] group-hover:text-white flex items-center justify-center shrink-0 shadow-sm transition-all duration-300" aria-label="Explore Beds">
-                                <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Category Tile: Protectors -->
-                    <div @click="goToPage('shop', 'Protectors')" 
-                         class="group relative overflow-hidden rounded-[24px] bg-[#FFFCF7] border border-[#E6DFD6] p-4 sm:p-5 flex flex-col justify-between cursor-pointer hover:shadow-[0_16px_36px_-8px_rgba(70,50,30,0.12)] hover:-translate-y-1.5 transition-all duration-300">
-                        <div class="relative overflow-hidden rounded-[18px] bg-[#F1EBE3] aspect-[4/3] mb-4">
-                            <img src="./public/images/protectors/protector-01.jpg" 
-                                 alt="BACKSPACE Waterproof Bamboo Mattress Protector" 
-                                 loading="lazy"
-                                 class="w-full h-full object-cover rounded-[18px] transition-transform duration-700 ease-out group-hover:scale-105">
-                        </div>
-                        <div class="flex items-end justify-between gap-3 pt-1">
-                            <div>
-                                <h3 class="font-serif text-[22px] sm:text-[24px] font-medium text-[#292522] group-hover:text-[#B85C38] transition-colors leading-snug">Protectors</h3>
-                                <p class="text-xs sm:text-[13px] text-[#77716B] mt-1 font-sans leading-relaxed line-clamp-2">Breathable, 100% waterproof protection for long-lasting mattress hygiene.</p>
-                            </div>
-                            <span class="w-10 h-10 rounded-full border border-[#E6DFD6] bg-[#F7F4EF] group-hover:bg-[#B85C38] group-hover:border-[#B85C38] text-[#292522] group-hover:text-white flex items-center justify-center shrink-0 shadow-sm transition-all duration-300" aria-label="Explore Protectors">
-                                <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Category Tile: Pillows -->
-                    <div @click="goToPage('shop', 'Pillows')" 
-                         class="group relative overflow-hidden rounded-[24px] bg-[#FFFCF7] border border-[#E6DFD6] p-4 sm:p-5 flex flex-col justify-between cursor-pointer hover:shadow-[0_16px_36px_-8px_rgba(70,50,30,0.12)] hover:-translate-y-1.5 transition-all duration-300">
-                        <div class="relative overflow-hidden rounded-[18px] bg-[#F1EBE3] aspect-[4/3] mb-4">
-                            <img src="./public/images/pillows/pillow-contour-memory.webp" 
-                                 alt="BACKSPACE Ergonomic Cervical Memory Foam Pillow" 
-                                 loading="lazy"
-                                 class="w-full h-full object-cover rounded-[18px] transition-transform duration-700 ease-out group-hover:scale-105">
-                        </div>
-                        <div class="flex items-end justify-between gap-3 pt-1">
-                            <div>
-                                <h3 class="font-serif text-[22px] sm:text-[24px] font-medium text-[#292522] group-hover:text-[#B85C38] transition-colors leading-snug">Pillows</h3>
-                                <p class="text-xs sm:text-[13px] text-[#77716B] mt-1 font-sans leading-relaxed line-clamp-2">Ergonomic dual-lobe contouring for cervical spine support and comfort.</p>
-                            </div>
-                            <span class="w-10 h-10 rounded-full border border-[#E6DFD6] bg-[#F7F4EF] group-hover:bg-[#B85C38] group-hover:border-[#B85C38] text-[#292522] group-hover:text-white flex items-center justify-center shrink-0 shadow-sm transition-all duration-300" aria-label="Explore Pillows">
-                                <svg class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= SECTION 2: FEATURED PRODUCTS ================= -->
-        <section class="py-14 sm:py-20 lg:py-24 bg-[#F4F2EF] border-b border-[#E6DFD6]"
-                 x-data="{
-                     activeTab: 'All',
-                     tabs: ['All', 'Mattresses', 'Beds', 'Protectors', 'Pillows'],
-                     productsVersion: 0,
-                     init() {
-                         window.addEventListener('backspace-products-updated', () => {
-                             this.productsVersion++;
-                         });
-                     },
-                     get featuredList() {
-                         const _v = this.productsVersion;
-                         const cat = (window.BACKSPACE_CATALOGUE && window.BACKSPACE_CATALOGUE.length) ? window.BACKSPACE_CATALOGUE : (this.$root?.allProducts || []);
-                         const beds = (window.BED_COLLECTION_CARDS && window.BED_COLLECTION_CARDS.length) ? window.BED_COLLECTION_CARDS : cat.filter(p => p.category === 'Beds');
-
-                         const m = cat.filter(p => p.category === 'Mattresses').slice(0, 2);
-                         const b = beds.slice(0, 2);
-                         const pr = cat.filter(p => p.category === 'Protectors').slice(0, 2);
-                         const pi = cat.filter(p => p.category === 'Pillows' || (p.code && p.code.startsWith('BSP-PIL'))).slice(0, 2);
-
-                         if (this.activeTab === 'Mattresses') return m;
-                         if (this.activeTab === 'Beds') return b;
-                         if (this.activeTab === 'Protectors') return pr;
-                         if (this.activeTab === 'Pillows') return pi;
-                         return [...m, ...b, ...pr, ...pi];
-                     },
-                     viewAllCollection() {
-                         if (this.activeTab === 'Beds') {
-                             goToPage('beds');
-                         } else if (this.activeTab === 'All') {
-                             goToPage('shop', 'Mattresses');
-                         } else {
-                             goToPage('shop', this.activeTab);
-                         }
-                     },
-                     openProductCard(product) {
-                         const root = this.$root?._x_dataStack?.find(d => d.currentPage !== undefined);
-                         if (root) {
-                             root.currentProductData = product;
-                             root.goToPage('productDetail');
-                         } else {
-                             window.location.hash = '#product-' + (product.code || product.id);
-                         }
-                     }
-                 }">
-            <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Section Header + Tabs -->
-                <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-4 border-b border-[#E6DFD6]">
-                    <div>
-                        <span class="text-[#B85C38] tracking-[0.22em] text-xs font-bold uppercase block mb-2">FEATURED COLLECTION</span>
-                        <h2 class="text-[#292522] font-serif font-medium leading-[1.15]" style="font-size: clamp(28px, 3.2vw, 44px);">Our Favourites</h2>
-                    </div>
-
-                    <!-- Tab Row (Accessible 44px targets) -->
-                    <div class="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-none">
-                        <template x-for="tab in tabs" :key="tab">
-                            <button type="button"
-                                    @click="activeTab = tab"
-                                    class="min-h-[44px] px-5 py-2 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all focus:outline-none whitespace-nowrap"
-                                    :class="activeTab === tab 
-                                        ? 'bg-[#292522] text-white shadow-sm' 
-                                        : 'bg-[#FAF6EE] text-[#77716B] hover:text-[#292522] hover:bg-white border border-[#E6DFD6]'"
-                                    x-text="tab">
-                            </button>
-                        </template>
-                    </div>
-                </div>
-
-                <!-- Product Grid (4 cols desktop, 2 cols tablet, 1 col mobile) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-7">
-                    <template x-for="product in featuredList" :key="product.id || product.code">
-                        <div class="bg-[#F4ECE1] rounded-[28px] border border-[#E7DFD3] p-3.5 pb-5 hover:shadow-[0_16px_36px_-8px_rgba(70,50,30,0.12)] transition-all duration-300 group flex flex-col justify-between cursor-pointer hover:-translate-y-1.5"
-                             @click="openProductCard(product)">
-                            <!-- Image Frame with Rounded Borders -->
-                            <div class="relative overflow-hidden rounded-[20px] border border-white/80 bg-[#EFE8DE] shadow-sm aspect-[301/201] mb-3.5">
-                                <img :src="product.image || (product.images && (product.images.main || product.images[0]))" 
-                                     :alt="product.name" 
-                                     class="w-full h-full object-cover rounded-[18px] transition-transform duration-700 ease-out group-hover:scale-105" 
-                                     loading="lazy" 
-                                     onerror="if(!this.dataset.retry){this.dataset.retry='1'; this.src=this.src.replace('/public/','/');}">
-                                
-                                <!-- Circular Heart / Wishlist Button -->
-                                <button type="button"
-                                        @click.stop="toggleWishlist(product)" 
-                                        class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#786C5E] hover:text-[#B85C38] flex items-center justify-center shadow-sm transition-all focus:outline-none z-10" 
-                                        title="Wishlist">
-                                    <i :class="isInWishlist(product.id) ? 'fa-solid fa-heart text-[#B85C38]' : 'fa-regular fa-heart text-[13px] text-[#6E5D4F]'"></i>
-                                </button>
-                            </div>
-
-                            <!-- Card Body -->
-                            <div class="px-2 pt-2 pb-1 flex-grow flex flex-col justify-between font-serif">
-                                <div>
-                                    <!-- Category & Product Code -->
-                                    <div class="flex items-center justify-between text-[#7E7467] text-[13px] mb-1 font-sans font-medium">
-                                        <span x-text="product.category || 'Collection'"></span>
-                                        <span class="tracking-wide" x-text="product.code || ''"></span>
-                                    </div>
-
-                                    <!-- Product Name -->
-                                    <h3 class="text-[#2B241E] text-[20px] sm:text-[22px] font-normal leading-snug my-2 group-hover:text-[#B85C38] transition-colors line-clamp-2" 
-                                        x-text="product.name"></h3>
-                                </div>
-
-                                <div>
-                                    <!-- Price: Only displayed if present in product data -->
-                                    <template x-if="product.price">
-                                        <div class="flex items-baseline gap-2 mt-2 mb-1 font-sans">
-                                            <span class="text-[#292522] font-semibold text-lg" x-text="'₹' + Number(product.price).toLocaleString('en-IN')"></span>
-                                            <template x-if="product.mrp && Number(product.mrp) > Number(product.price)">
-                                                <span class="text-xs text-[#7E7467] line-through" x-text="'₹' + Number(product.mrp).toLocaleString('en-IN')"></span>
-                                            </template>
-                                        </div>
-                                    </template>
-
-                                    <!-- Thin Divider -->
-                                    <div class="w-full h-[1px] bg-[#E5DCD0] my-3"></div>
-
-                                    <!-- Footer: Customization available + Circular Arrow Button -->
-                                    <div class="flex items-center justify-between pt-1">
-                                        <span class="text-[#7E7467] text-[12px] sm:text-[13px] font-normal font-sans" x-text="product.footer || 'Customization available'"></span>
-                                        <span class="w-8 h-8 rounded-full border border-[#D5C9B8] bg-transparent group-hover:bg-white flex items-center justify-center text-[#4A4036] group-hover:text-[#B85C38] transition shadow-sm" title="View Details">
-                                            <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H9M17 7V15" /></svg>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-
-                <!-- Bottom Action: View All Link -->
-                <div class="mt-12 text-center">
-                    <button type="button"
-                            @click="viewAllCollection()" 
-                            class="inline-flex items-center gap-2 text-sm font-semibold text-[#292522] hover:text-[#B85C38] transition border-b border-[#292522] hover:border-[#B85C38] pb-1 group focus:outline-none">
-                        <span x-text="activeTab === 'All' ? 'View all collections' : ('View all ' + activeTab)"></span>
-                        <i class="fa-solid fa-arrow-right text-xs transition-transform duration-300 group-hover:translate-x-1"></i>
-                    </button>
-                </div>
-            </div>
-        </section>
-
         <!-- ================= SECTION 3: WHY BACKSPACE ================= -->
         <section class="py-14 sm:py-20 lg:py-24 bg-[#FAF6EE] border-b border-[#E6DFD6]">
             <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -6393,7 +6168,7 @@ function singleBedApp() {
                         @click="goToPage('beds')" 
                         class="bg-white/95 hover:bg-white text-[#2B241E] font-medium px-8 py-3.5 rounded-full inline-flex items-center space-x-2 transition-all duration-300 shadow-md min-h-[44px] focus:outline-none"
                     >
-                        <span class="text-sm sm:text-base">Explore Beds</span>
+                        <span class="text-sm sm:text-base">Explore Cots</span>
                         <svg class="w-4 h-4 stroke-current transition-transform duration-300 group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
                     </button>
                 </div>
