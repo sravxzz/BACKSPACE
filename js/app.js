@@ -166,27 +166,12 @@ window.getProductsByCategory = (category) => {
 };
 
 window.siteNavbar = () => {
-  const defaultPillows = [
-    { id: 401, code: 'BSP-PIL-001', name: 'BACKSPACE Ergonomic Memory Foam Contour Pillow' },
-    { id: 402, code: 'BSP-PIL-002', name: 'BACKSPACE Cool Gel Infused Ortho Pillow' },
-    { id: 403, code: 'BSP-PIL-003', name: 'BACKSPACE 100% Natural Organic Latex Pillow' },
-    { id: 404, code: 'BSP-PIL-004', name: 'BACKSPACE Microfiber Cloud Sleeping Pillow (Set of 2)' },
-    { id: 405, code: 'BSP-PIL-005', name: 'BACKSPACE Cervical Neck Support Pillow' },
-    { id: 406, code: 'BSP-PIL-006', name: 'BACKSPACE Bamboo Fibre Comfort Pillow' }
-  ];
   return {
     openDropdown: null,
     scrollY: 0,
     hamburgerOpen: false,
     searchOpen: false,
     searchQuery: new URLSearchParams(window.location.search).get('search') || '',
-    get pillowsList() {
-      const list = getCatalogSource();
-      const found = list.filter(item =>
-        (item.mainCategory === 'Pillows' || (item.category || '').toUpperCase() === 'PILLOWS' || (item.code && item.code.startsWith('BSP-PIL')))
-      );
-      return found.length ? found : defaultPillows;
-    },
     isNavItemActive(item) {
       const path = (window.location.pathname || '').toLowerCase();
       const params = new URLSearchParams(window.location.search);

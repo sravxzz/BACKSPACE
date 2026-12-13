@@ -82,12 +82,16 @@ body {
   animation: navFadeSlide 0.6s cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 .animate-nav-load .animate-nav-right {
-  animation: navFadeSlide 0.6s cubic-bezier(0.2, 0, 0, 1) 0.2s forwards;
+  animation: navFadeIn 0.6s cubic-bezier(0.2, 0, 0, 1) 0.2s forwards;
   opacity: 0;
 }
 @keyframes navFadeSlide {
   0% { opacity: 0; transform: translateY(8px); }
-  100% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes navFadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 .hide-scroll::-webkit-scrollbar {
   display: none;
