@@ -709,6 +709,9 @@ function appData() {
             const cat = this.currentCategoryFilter;
             const prod = this.currentProductData;
             
+            if (page === 'mattressSize') {
+                return item === 'mattresses';
+            }
             if (page === 'productDetail' && prod) {
                 if (item === 'beds') return isBedProduct(prod);
                 if (item === 'mattresses') return isMattressProduct(prod);
@@ -738,6 +741,7 @@ function appData() {
         
         // Core State
         currentPage: 'home',
+        selectedMattressType: null,
         currentProductData: (typeof defaultProducts !== 'undefined' && defaultProducts[0]) ? defaultProducts[0] : null, // 'home', 'shop', 'product', 'compare', 'finder', 'guide', 'bulk', 'about', 'admin', 'profile', 'orders', 'track', 'wishlist'
         currentCategoryFilter: 'Mattresses', // Which category to show on the shop page
         selectedBedGroup: 'all',
@@ -859,6 +863,14 @@ function appData() {
                         this.currentPage = 'productDetail';
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                     }
+                } else if (h === '#mattress-size' || h.startsWith('#mattress-size/')) {
+                    const typeId = decodeURIComponent(h.replace(/^#mattress-size\/?/, '').trim());
+                    this.selectedMattressType = (window.getMattressCollectionById && typeId) ? window.getMattressCollectionById(typeId) : null;
+                    this.currentPage = 'mattressSize';
+                    this.currentCategoryFilter = 'Mattresses';
+                    window.dispatchEvent(new CustomEvent('mattress-size-opened', { detail: { typeId: typeId } }));
+                    window.dispatchEvent(new CustomEvent('close-all-dropdowns'));
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                 } else if (h.startsWith('#mattress-') || h.startsWith('#protector-') || h.startsWith('#pillow-')) {
                     const parts = h.split('-');
                     const code = parts.slice(1).join('-').trim();
@@ -951,6 +963,25 @@ function appData() {
             this.openDropdown = null;
             this.hamburgerOpen = false;
             this.mobileMenuOpen = false;
+            window.dispatchEvent(new CustomEvent('close-all-dropdowns'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        openMattressSizeScreen(typeOrId) {
+            const typeId = typeof typeOrId === 'string' ? typeOrId : (typeOrId && typeOrId.id ? typeOrId.id : '');
+            const found = (window.getMattressCollectionById && typeId) ? window.getMattressCollectionById(typeId) : null;
+            this.selectedMattressType = found;
+            this.currentPage = 'mattressSize';
+            this.currentCategoryFilter = 'Mattresses';
+            this.openDropdown = null;
+            this.hamburgerOpen = false;
+            this.mobileMenuOpen = false;
+            this.activeMegaMenu = null;
+            const targetHash = '#mattress-size/' + encodeURIComponent(typeId || 'unknown');
+            if (window.location.hash !== targetHash) {
+                window.history.pushState(null, '', targetHash);
+            }
+            window.dispatchEvent(new CustomEvent('mattress-size-opened', { detail: { typeId: typeId } }));
             window.dispatchEvent(new CustomEvent('close-all-dropdowns'));
             window.scrollTo({ top: 0, behavior: 'smooth' });
         },

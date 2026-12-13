@@ -175,6 +175,9 @@ window.siteNavbar = () => {
     isNavItemActive(item) {
       const path = (window.location.pathname || '').toLowerCase();
       const params = new URLSearchParams(window.location.search);
+      if (path.endsWith('mattress-size.html') || path.endsWith('/mattress-size')) {
+        return item === 'mattresses';
+      }
       if (path.endsWith('products.html') || path.endsWith('/products')) {
         const cat = (params.get('category') || 'mattresses').toLowerCase().trim();
         if (item === 'all') return cat === 'all';

@@ -36,6 +36,12 @@
         }
     ];
 
+    function getMattressCollectionById(id) {
+        if (!id) return null;
+        const target = String(id).trim().toLowerCase();
+        return MATTRESS_COLLECTIONS.find((item) => item.id.toLowerCase() === target) || null;
+    }
+
     function buildMattressCollectionWhatsAppUrl(item) {
         const title = (item && item.name) ? item.name : HEADING;
         const msg = (item && item.message) ? item.message : ("Hi, I'm interested in " + title + " from BACKSPACE. Please share the details.");
@@ -47,9 +53,11 @@
         window.open(url, "_blank", "noopener,noreferrer");
     }
 
+    window.BACKSPACE_WHATSAPP_NUMBER = WHATSAPP_NUMBER;
     window.MATTRESS_COLLECTIONS_HEADING = HEADING;
     window.MATTRESS_COLLECTIONS_DESCRIPTION = DESCRIPTION;
     window.MATTRESS_COLLECTIONS = MATTRESS_COLLECTIONS;
+    window.getMattressCollectionById = getMattressCollectionById;
     window.buildMattressCollectionWhatsAppUrl = buildMattressCollectionWhatsAppUrl;
     window.openMattressCollectionWhatsApp = openMattressCollectionWhatsApp;
 })(window);

@@ -45,6 +45,7 @@
     <script src="app.js"></script>
     <script src="js/products-api.js"></script>
     <script src="js/mattress-collections.js"></script>
+    <script src="js/mattress-sizes.js"></script>
 
 <style>
 .animate-nav-load .animate-nav-left { animation: navFadeSlide 0.6s cubic-bezier(0.2, 0, 0, 1) forwards; }
@@ -6814,7 +6815,7 @@ function singleBedApp() {
             <div x-show="isMattressesCollectionView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-7">
                 <template x-for="col in mattressCollections" :key="col.id">
                     <div class="bg-[#F4ECE1] rounded-[28px] border border-[#E7DFD3] p-3.5 pb-5 hover:shadow-[0_16px_36px_-8px_rgba(70,50,30,0.12)] transition-all duration-300 group flex flex-col cursor-pointer hover:-translate-y-1"
-                         @click="window.openMattressCollectionWhatsApp && window.openMattressCollectionWhatsApp(col)">
+                         @click="openMattressSizeScreen(col.id)">
                         <!-- Image Frame with Rounded Borders (No Heart Icon) -->
                         <div class="relative overflow-hidden rounded-[20px] border border-white/80 bg-[#EFE8DE] shadow-sm cursor-pointer">
                             <img :src="col.image" :alt="col.alt || col.name"
@@ -6842,10 +6843,10 @@ function singleBedApp() {
                                 <!-- Footer: Customization available + Circular Arrow Button -->
                                 <div class="flex items-center justify-between pt-1">
                                     <span class="text-[#7E7467] text-[12px] sm:text-[13px] font-normal">Customization available</span>
-                                    <button type="button" @click.stop="window.openMattressCollectionWhatsApp && window.openMattressCollectionWhatsApp(col)"
+                                    <button type="button" @click.stop="openMattressSizeScreen(col.id)"
                                             class="w-8 h-8 rounded-full border border-[#D5C9B8] bg-transparent hover:bg-white flex items-center justify-center text-[#4A4036] hover:text-black transition shadow-sm focus:outline-none"
-                                            :aria-label="'Enquire about ' + col.name + ' on WhatsApp'"
-                                            title="Chat on WhatsApp">
+                                            :aria-label="'Choose size for ' + col.name"
+                                            title="Choose Size">
                                         <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H9M17 7V15" /></svg>
                                     </button>
                                 </div>
@@ -6917,6 +6918,170 @@ function singleBedApp() {
         </div>
     </div>
 
+</div>
+
+
+<!-- ================= MATTRESS SIZE SELECTION PAGE ================= -->
+<div x-show="currentPage === 'mattressSize'" style="display:none;" class="bg-[#F4F2EF] min-h-screen pt-6 sm:pt-8 pb-28"
+     x-data="{
+         sizeState: window.createMattressSizeSelectionState(),
+         init() {
+             window.addEventListener('mattress-size-opened', () => {
+                 this.sizeState.resetSelection();
+             });
+         },
+         get activeMattress() {
+             const root = this.$root?._x_dataStack?.find(d => d.selectedMattressType !== undefined);
+             return root ? root.selectedMattressType : null;
+         }
+     }">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Back to Mattresses -->
+        <div class="mb-6">
+            <button type="button" @click="goToPage('shop', 'Mattresses')"
+                    class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold uppercase tracking-widest text-[#7E7467] hover:text-brand-terracotta transition min-h-[44px] focus:outline-none">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+                <span>Back to Mattresses</span>
+            </button>
+        </div>
+
+        <!-- Unknown Mattress Type State -->
+        <div x-show="!activeMattress" class="bg-[#F4ECE1] rounded-[28px] border border-[#E7DFD3] p-8 sm:p-12 text-center shadow-sm">
+            <h1 class="collection-page-heading text-center mb-3" style="text-align:center;">Mattress type not found</h1>
+            <p class="text-sm sm:text-base text-[#7E7467] max-w-md mx-auto mb-6">We couldn't find that mattress type. Please go back to Mattresses to choose one of our four combinations.</p>
+            <button type="button" @click="goToPage('shop', 'Mattresses')"
+                    class="inline-flex items-center justify-center gap-2 px-7 py-3 min-h-[44px] rounded-full bg-brand-terracotta text-white text-xs font-bold uppercase tracking-widest hover:opacity-90 transition">
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+                <span>Back to Mattresses</span>
+            </button>
+        </div>
+
+        <!-- Selected Mattress Type + Size Picker -->
+        <div x-show="activeMattress" class="space-y-6">
+            <!-- Top Selected Type Header Card -->
+            <div class="bg-[#F4ECE1] rounded-[28px] border border-[#E7DFD3] p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5 sm:gap-7 shadow-sm">
+                <div class="w-full sm:w-56 md:w-64 shrink-0 overflow-hidden rounded-[20px] border border-white/80 bg-[#EFE8DE] shadow-sm">
+                    <img :src="activeMattress ? activeMattress.image : ''" :alt="activeMattress ? (activeMattress.alt || activeMattress.name) : ''"
+                         class="w-full h-auto aspect-[301/201] object-cover rounded-[18px]">
+                </div>
+                <div class="flex-1 min-w-0">
+                    <span class="inline-block text-xs font-medium uppercase tracking-widest text-[#7E7467] mb-1.5">Mattresses</span>
+                    <h1 class="collection-page-heading" x-text="activeMattress ? activeMattress.name : ''"></h1>
+                    <p class="text-xs sm:text-sm text-[#7E7467] mt-2">Customization available · Choose your mattress size below</p>
+                </div>
+            </div>
+
+            <!-- Size Selector Container -->
+            <div class="bg-white rounded-[28px] border border-[#E6DFD6] p-5 sm:p-8 shadow-sm">
+                <div class="mb-5 pb-4 border-b border-[#E6DFD6]">
+                    <h2 class="text-2xl sm:text-[28px] font-normal text-[#292522]" style="font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;">Select Your Mattress Size</h2>
+                    <p class="text-xs sm:text-sm text-[#7E7467] mt-1">Measure the inside length and width of your bed frame before choosing a size.</p>
+                </div>
+
+                <!-- 5 Size Cards: Single, Double, Queen, King, Custom Size -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                    <template x-for="sz in sizeState.mainSizes" :key="sz.id">
+                        <button type="button"
+                                @click="sizeState.selectMainSize(sz.id)"
+                                class="min-h-[84px] p-4 rounded-2xl border-2 text-left transition-all flex flex-col justify-between focus:outline-none cursor-pointer"
+                                :class="sizeState.selectedSizeId === sz.id ? 'bg-[#B85C38]/10 border-brand-terracotta ring-1 ring-[#B85C38] text-[#292522]' : 'bg-[#F4ECE1]/70 border-[#E7DFD3] hover:border-[#B85C38]/50 text-[#292522]'">
+                            <div class="flex items-center justify-between gap-2 w-full">
+                                <span class="text-lg sm:text-xl font-medium" style="font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;" x-text="sz.name"></span>
+                                <span class="w-4 h-4 rounded-full border flex items-center justify-center shrink-0"
+                                      :class="sizeState.selectedSizeId === sz.id ? 'border-brand-terracotta bg-brand-terracotta text-white' : 'border-[#CFC4B4] bg-white'">
+                                    <i x-show="sizeState.selectedSizeId === sz.id" class="fa-solid fa-check text-[9px]"></i>
+                                </span>
+                            </div>
+                            <span class="text-xs text-[#7E7467] mt-2 font-medium" x-text="sz.subtitle"></span>
+                        </button>
+                    </template>
+                </div>
+
+                <!-- Single Size Sub-Options (72x36, 75x36, 78x36) -->
+                <div x-show="sizeState.selectedSizeId === 'single'" class="mt-6 p-4 sm:p-5 rounded-2xl bg-[#F8F5F0] border border-[#E6DFD6]">
+                    <p class="text-xs font-bold uppercase tracking-widest text-[#292522] mb-3">Choose Single Dimensions (Length × Width)</p>
+                    <div class="flex flex-wrap gap-3">
+                        <template x-for="opt in sizeState.singleOptions" :key="opt.id">
+                            <button type="button"
+                                    @click="sizeState.selectedSingleId = opt.id"
+                                    class="min-h-[44px] px-4 py-2.5 rounded-xl border-2 text-sm font-medium transition-all flex items-center gap-2 focus:outline-none cursor-pointer"
+                                    :class="sizeState.selectedSingleId === opt.id ? 'bg-[#B85C38]/10 border-brand-terracotta text-brand-terracotta font-semibold' : 'bg-white border-[#E6DFD6] text-[#292522] hover:border-[#B85C38]/50'">
+                                <span x-text="opt.label"></span>
+                                <span x-show="opt.hint" x-text="opt.hint ? ('(' + opt.hint + ')') : ''" class="text-xs opacity-75"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Double / Queen / King Length Options (or WhatsApp confirm note when empty) -->
+                <div x-show="sizeState.selectedSizeId === 'double' || sizeState.selectedSizeId === 'queen' || sizeState.selectedSizeId === 'king'"
+                     class="mt-6 p-4 sm:p-5 rounded-2xl bg-[#F8F5F0] border border-[#E6DFD6]">
+                    <template x-if="sizeState.largeSubOptions.length > 0">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-widest text-[#292522] mb-3">Choose Length × Width</p>
+                            <div class="flex flex-wrap gap-3">
+                                <template x-for="opt in sizeState.largeSubOptions" :key="opt.length">
+                                    <button type="button"
+                                            @click="sizeState.selectedLargeLength = opt.length"
+                                            class="min-h-[44px] px-4 py-2.5 rounded-xl border-2 text-sm font-medium transition-all focus:outline-none cursor-pointer"
+                                            :class="Number(sizeState.selectedLargeLength) === opt.length ? 'bg-[#B85C38]/10 border-brand-terracotta text-brand-terracotta font-semibold' : 'bg-white border-[#E6DFD6] text-[#292522] hover:border-[#B85C38]/50'"
+                                            x-text="opt.label"></button>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                    <template x-if="sizeState.largeSubOptions.length === 0">
+                        <div class="flex items-center gap-2.5 text-xs sm:text-sm text-[#292522]">
+                            <i class="fa-regular fa-circle-check text-brand-terracotta"></i>
+                            <span>Width: <strong x-text="sizeState.activeMainSize ? sizeState.activeMainSize.subtitle : ''"></strong> · Length: we'll confirm with you on WhatsApp</span>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Custom Size Inputs -->
+                <div x-show="sizeState.selectedSizeId === 'custom'" class="mt-6 p-4 sm:p-5 rounded-2xl bg-[#F8F5F0] border border-[#E6DFD6]">
+                    <p class="text-xs font-bold uppercase tracking-widest text-[#292522] mb-3">Enter Custom Measurements</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
+                        <div>
+                            <label for="idx-custom-length" class="block text-xs font-bold text-[#292522] mb-1.5">Length (inches)</label>
+                            <input id="idx-custom-length" type="number" min="20" max="120" step="1"
+                                   x-model="sizeState.customLength"
+                                   placeholder="20 to 120"
+                                   class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#E6DFD6] bg-white text-sm text-[#292522] focus:outline-none focus:border-brand-terracotta transition">
+                        </div>
+                        <div>
+                            <label for="idx-custom-width" class="block text-xs font-bold text-[#292522] mb-1.5">Width (inches)</label>
+                            <input id="idx-custom-width" type="number" min="20" max="120" step="1"
+                                   x-model="sizeState.customWidth"
+                                   placeholder="20 to 120"
+                                   class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border-2 border-[#E6DFD6] bg-white text-sm text-[#292522] focus:outline-none focus:border-brand-terracotta transition">
+                        </div>
+                    </div>
+                    <p x-show="sizeState.customValidationError" x-text="sizeState.customValidationError" class="mt-3 text-xs sm:text-sm font-medium text-brand-terracotta"></p>
+                    <p class="mt-2.5 text-xs text-[#7E7467]">Not sure? We'll help you measure on WhatsApp.</p>
+                </div>
+
+                <!-- Summary & Order on WhatsApp CTA -->
+                <div class="mt-8 pt-6 border-t border-[#E6DFD6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <p x-show="sizeState.evaluate(activeMattress).valid"
+                           x-text="sizeState.evaluate(activeMattress).summary"
+                           class="text-sm sm:text-base font-semibold text-[#292522]"></p>
+                        <p x-show="!sizeState.evaluate(activeMattress).valid"
+                           class="text-xs sm:text-sm text-[#7E7467]">Choose a size option above to enable Order on WhatsApp.</p>
+                    </div>
+                    <button type="button"
+                            @click="sizeState.orderOnWhatsApp(activeMattress)"
+                            :disabled="!sizeState.evaluate(activeMattress).valid"
+                            class="w-full sm:w-auto min-h-[48px] px-8 py-3.5 rounded-full font-bold text-sm tracking-wide inline-flex items-center justify-center gap-2.5 transition focus:outline-none"
+                            :class="sizeState.evaluate(activeMattress).valid ? 'bg-[#25D366] hover:bg-[#1fb858] text-white shadow-md cursor-pointer' : 'bg-gray-200 text-gray-500 cursor-not-allowed'">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                        <span>Order on WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 

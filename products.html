@@ -26,6 +26,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <script src="js/app.js"></script>
   <script src="js/mattress-collections.js"></script>
+  <script src="js/mattress-sizes.js"></script>
 </head>
 <body class="bg-cream text-charcoal antialiased flex flex-col min-h-screen overflow-x-hidden">
 
@@ -380,7 +381,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-7">
         <template x-for="col in mattressCollections" :key="col.id">
           <div class="bg-[#F4ECE1] rounded-[28px] border border-[#E7DFD3] p-3.5 pb-5 hover:shadow-[0_16px_36px_-8px_rgba(70,50,30,0.12)] transition-all duration-300 group flex flex-col cursor-pointer hover:-translate-y-1"
-               @click="openCollectionWhatsApp(col)">
+               @click="openCollectionSize(col)">
             <div class="relative overflow-hidden rounded-[20px] border border-white/80 bg-[#EFE8DE] shadow-sm cursor-pointer">
               <img :src="col.image" :alt="col.alt || col.name"
                    class="w-full h-auto aspect-[301/201] object-cover rounded-[18px] transition-transform duration-700 ease-out group-hover:scale-105"
@@ -400,10 +401,10 @@
                 <div class="w-full h-[1px] bg-[#E5DCD0] my-3.5"></div>
                 <div class="flex items-center justify-between pt-1">
                   <span class="text-[#7E7467] text-[12px] sm:text-[13px] font-normal">Customization available</span>
-                  <button type="button" @click.stop="openCollectionWhatsApp(col)"
+                  <button type="button" @click.stop="openCollectionSize(col)"
                           class="w-8 h-8 rounded-full border border-[#D5C9B8] bg-transparent hover:bg-white flex items-center justify-center text-[#4A4036] hover:text-black transition shadow-sm focus:outline-none"
-                          :aria-label="'Enquire about ' + col.name + ' on WhatsApp'"
-                          title="Chat on WhatsApp">
+                          :aria-label="'Choose size for ' + col.name"
+                          title="Choose Size">
                     <svg class="w-3.5 h-3.5 stroke-current" fill="none" viewBox="0 0 24 24" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H9M17 7V15" /></svg>
                   </button>
                 </div>
@@ -507,9 +508,9 @@
           });
         },
 
-        openCollectionWhatsApp(col) {
-          if (window.openMattressCollectionWhatsApp) {
-            window.openMattressCollectionWhatsApp(col);
+        openCollectionSize(col) {
+          if (col && col.id) {
+            window.location.href = 'mattress-size.html?type=' + encodeURIComponent(col.id);
           }
         },
 
